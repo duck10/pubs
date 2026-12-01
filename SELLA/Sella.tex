@@ -1,22 +1,3 @@
-%Table 3. Illustration of the power of the 'matrix approach to symmetry'
-%The initial cell was originally tested by Himes & Mighell (1987a). BLAF confirmed the reported cubic F-centred cell with a = 15.728 A
-%and, in addition, calculated the estimated error in the cell edge and produced the admitted subgroup sequence. The
-%output for cells 2-5 has been shortened and rearranged. The execution time on the PDI 1/44 computer was 9.8 s.
-%INITIAL UNIT CELL DATA
-%. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
-%. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
-%Real parameters and errors
-%a = 19.2600(9) alpha = 5.7696(134)
-%b = 63.8825(62) beta = 19.4709(129)
-%c = 27.2394(27) gamma = 17.2952(126)
-%
-%SEL_2025-09-18.11_13_13_2314_0.svg
-%SEL_2025-09-18.11_13_13_2314_0_fit_plots.svg
-%
-
-
-
-
 %------------------------------------------------------------------------------
 % Template file for the submission of papers to IUCr journals in LaTeX2e
 % using the iucr document class
@@ -47,7 +28,7 @@
 \newcommand{\GVI}[0]{$\bf{G^{6}}$}
 \newcommand{\scalarsub}[2]{$#1_#2$}
 \newcommand{\vdotv}[2]{${{\bf #1 \cdot #2}}$}
-\newcommand{\charseq}[1]{({\bf #1})}
+\newcommand{\charseq}[1]{(\texttt{#1})}
 
 %-------------------------------------------------------------------------
 % Information about journal to which submitted
@@ -64,35 +45,6 @@
 %   S - Journal of Synchrotron Radiation
 
 \begin{document}                  % DO NOT DELETE THIS LINE
-	
-	%	Claude.ai suggestions 10125-04-13
-	%	I've reviewed your paper on Bravais lattice determination using the SELLA algorithm, and I have several suggestions for improvements:
-	%	
-	%	Consistency in terminology: There are variations between "Delaunay" and "Delone" throughout the paper. While you note that Delaunay later changed his name's spelling, consistency within the paper would be helpful. Perhaps use one version with a note about the alternative spelling at first mention.
-	%	Incomplete sections: Several sections are marked as incomplete:
-	%	
-	%	Section 3.1.1 has a note "LCA--need to normalize the vectors..."
-	%	Section 3.1.2 has "LCA write pseudocode for Fraction."
-	%	Section 6 "LCA this section is incomplete. Table needs caption/label."
-	%	Sections 7 and 8 are just headings without content.
-	%	
-	%	
-	%	Figure numbering: There appear to be duplicate Figure 1 entries - one on page 15 and another on page 16, both showing the Bravais tetrahedron.
-	%	Table numbering: Table 4 appears without a proper caption on page 13.
-	%	Equation formatting: Many mathematical expressions could benefit from proper equation formatting, particularly in the algorithm descriptions.
-	%	References: Some references in the text don't match entries in the reference list, and some citations don't follow a consistent format.
-	%	Structural organization: The paper would benefit from clearer delineation between the theoretical foundations and the practical algorithm implementation.
-	%	Typographical errors: Several minor typographical issues:
-	%	
-	%	"Imangine a plane" instead of "Imagine a plane" (page 12)
-	%	"the distance fomaverage value" instead of "from average value" (page 12)
-	%	"LCA," notes to self should be removed for publication
-	%	
-	%	
-	%	Technical clarity: The step-by-step description of the algorithm in Section 3 could be improved with clearer pseudocode or examples.
-	%	Figure descriptions: Figures 5-7 need more detailed captions explaining what is being visualized and how to interpret the colored points.
-	%	
-	%	I hope these suggestions are helpful for improving your manuscript.
 	
 	
 	%-------------------------------------------------------------------------
@@ -127,14 +79,8 @@
 	
 	% ORCID for LCA - 0000-0002-4451-1641
 	
-	\aff[a]{Ronin Institute for Independent Scholarship 2.0, USA}
-	\aff[b]{Lawrence Berkeley National Laboratory, 1 Cyclotron Rd., Berkeley 94720, CA, USA}
-	
-	
 	% Use \shortauthor to indicate an abbreviated author list for use in
 	% running heads (you will need to uncomment it).
-	
-	\shortauthor{Andrews, Bernstein, and Sauter}
 	
 	% Use \vita if required to give biographical details (for authors of
 	% invited review papers only). Uncomment it.
@@ -163,22 +109,23 @@
 	%\NDBref[optional name]{refcode}	
 	
 	
-	
 	\begin{abstract}
-		SELLA is a straightforward algorithm for determining Bravais lattice type
-		based on Selling (Delone) reduction. Each Bravais type
-		as one or more linear subspaces in the six-dimensional space $S^6$ of Selling
-		scalars. Distances from a probe cell to these subspaces are computed using
-		projectors and their orthogonal complements, giving a clear metric of fit.
-		The geometry of $S^6$ provides a simple, convex reduced domain, making it
-		well suited for treating experimental error and approximate symmetry. The
-		24 Delone types described by Delaunay (1932) appear naturally in this
-		framework. Examples and tests against large data sets are included.
-		
-		Boris Nikolaevich Delone, whose surname
-		also appears in the French form ``Delaunay'' in early Western publications, did not
-		change his name; the variation reflects differing transliteration conventions.
-		
+		SELLA determines the Bravais lattice type of a unit cell from the six
+		scalars of Selling reduction. Each cell is a point in the
+		six-dimensional space \SVI{} of these scalars. Each of the 24 Delone
+		types is described by patterns of zero and equal scalars, and each
+		pattern is a linear subspace of \SVI{}. The fit of a cell to a Delone
+		type is the distance from the cell to the nearest reduced vector that
+		matches one of the type's patterns, computed with projectors; the fit
+		of a Bravais type is the smallest fit among its Delone types. One
+		lattice has several reduced representations, and a cell near the
+		boundary of the reduced region can be close to a type only in a
+		representation across that boundary, so SELLA also fits each type at
+		those representations. The library of 392 patterns used for this is
+		shown to be complete. In a test on 89\,539 cells from the Protein Data
+		Bank, every cell except 57 was found at zero distance from its reported
+		Bravais type, and the 57 exceptions were cases where the deposited cell data do not
+		precisely fit the asserted type.
 		
 	\end{abstract}
 	
@@ -187,72 +134,67 @@
 	Determining the Bravais lattice type from measured unit-cell parameters is a
 	routine crystallographic task, but the presence of experimental error and
 	near-symmetry can complicate the process. The traditional approach uses the
-	metric tensor in $G^6$ together with Niggli reduction (\citeasnoun{niggli1928krystallographische}, \citeasnoun{Roof1967},
-	\citeasnoun{Gruber1973}, \citeasnoun{grosse2004numerically}). While
+	metric tensor in \GVI{} together with Niggli reduction \cite{niggli1928krystallographische,Roof1967,Gruber1973,grosse2004numerically}. While
 	mathematically correct, the geometry of the Niggli-reduced region is
 	complicated: it is non-convex, some facets are open while others are closed,
 	and higher-order intersections require special handling \cite{Andrews2014}. These features make
 	it difficult to treat perturbations in a uniform way.
 	
-	Selling (Delone) reduction provides a simpler geometric setting. The 6 Selling scalars provide a linear coordinate representation of the cell in $S^6$, and the Selling-reduced
+	Selling (Delone\footnote{Boris Nikolaevich Delone appears as Delaunay in
+		early Western publications, including \citeasnoun{Delaunay1932}; he did
+		not change his name, and the two spellings reflect different conventions
+		of transliteration.}) reduction provides a simpler geometric setting. The six Selling scalars provide a linear coordinate representation of the cell in \SVI{}, and the Selling-reduced
 	domain is the all-negative orthant of that space. The domain is convex, the
 	boundary operations are uniform, and reflections are linear transformations in \SVI{}. These properties make \SVI{}
 	a natural coordinate space for analyzing approximate symmetry and for quantifying distances between lattices.
 	
 	In this paper we describe SELLA, an algorithm for Bravais lattice
 	determination based on Selling reduction. Each Bravais type is represented by
-	one or more linear subspaces in $S^6$, and the distance from a probe cell to
+	one or more linear subspaces in \SVI{}, and the distance from a probe cell to
 	any type is obtained from the orthogonal complement of the corresponding
 	projector (usually expressed as a matrix).
-	The method behaves smoothly in response to perturbations of the input cell and provides a clear metric of fit.
+	The fit is a distance in \SVI{}, so it measures directly how far a cell is
+	from each type.
 	
-	The 24 Delone types described by Delaunay (1932) appear naturally in this
-	framework (Figure \ref{fig:delonegrid}). We describe their representation in $S^6$, the construction of the
+	
+	The 24 Delone types described by \citeasnoun{Delaunay1932} appear naturally in this
+	framework (Figure \ref{fig:delonegrid}). We describe their representation in \SVI{}, the construction of the
 	associated projectors, and the use of these projectors to classify experimental
 	cells. Examples and tests against large data sets are included.
 	
 	\section{Geometry of Reduction: Niggli vs.\ Selling}
 	
-	\subsection{Niggli reduction and the geometry of $G^6$}
+	\subsection{Niggli reduction and the geometry of \GVI{}}
 	
-	Niggli reduction provides a unique reduced cell for triclinic lattices by
+	Niggli reduction gives a unique reduced cell for every lattice by
 	imposing a hierarchy of inequalities and equalities on the metric tensor.
-	These rules define a canonical region of $G^6$, but the geometry of this
-	region is intricate. It is non-convex, and its boundaries mix 
-	opologically open and closed
-	facets. Ambiguities arise when several boundary conditions are simultaneously
-	active, because the original tie-breaking rules were written for
-	single-condition boundaries. As a result, the mapping from an experimental
-	cell to its reduced form can become non-unique near higher-order
-	intersections, and the result can depend on the order of condition
-	checking.
+	These rules define a canonical region of \GVI{}, but the geometry of this
+	region is intricate. It is non-convex, and its boundaries mix
+	topologically open and closed facets. The special conditions that choose
+	one cell on a boundary were written for one boundary at a time. Where
+	several boundaries meet, and the cell is only close to them because of
+	experimental error, a program must decide which condition to test first,
+	and the cell it returns can depend on that order.
 	
-	These complications have practical consequences. Grosse-Kunstleve, Sauter,
-	and Adams (2004) documented stability problems and infinite-loop behavior
-	near certain boundaries. Although the boundary structure is well defined---the
-	standard table lists 44 polytopes in $G^6$---the reduction rules do not always
-	specify how to choose among equivalent representatives on their
-	intersections.
+	These complications have practical consequences.
+	\citeasnoun{grosse2004numerically} documented stability problems and
+	infinite-loop behavior near certain boundaries.
 	
-	\subsection{Selling reduction and the geometry of $S^6$}
+	\subsection{Selling reduction and the geometry of \SVI{}}
 	
-	Selling (Delone) reduction embeds the six Selling scalars as coordinates in
-	the linear space $S^6$. The Selling-reduced domain is simply the convex,
-	topologically closed, all-negative orthant of that space. Boundary operations are uniform because the boundaries all correspond to
-	the zero of a scalar,
-	and reflections act linearly. As in $G^6$, each Bravais type corresponds to a
+	Selling reduction works in \SVI{}, whose reduced domain, the all-negative
+	orthant, is described in the Introduction. As in \GVI{}, each Bravais type corresponds to a
 	finite collection of linear subspaces, each determined by a particular pattern
-	of equalities or zeros in the scalars. The advantage of $S^6$ lies in the
+	of equalities or zeros in the scalars. The advantage of \SVI{} lies in the
 	geometry of the reduced domain: the subspaces can be enumerated
 	systematically without the complications introduced by the Niggli region.
 	
-	\subsection{Definitions of $G^6$ and $S^6$}
+	\subsection{Definitions of \GVI{} and \SVI{}}
+	\label{sec:definitions}
 	
-	The space $G^6$ is the six-dimensional real vector space of metric tensors for
+	The space \GVI{} is the six-dimensional real vector space of metric tensors for
 	unit cells, expressed in terms of scalar products of the edge vectors
-	$\mathbf{a}, \mathbf{b}, \mathbf{c}$. A point $\mathbf{g} \in G^6$ is defined by
-	
-	
+	$\mathbf{a}, \mathbf{b}, \mathbf{c}$. A point $\mathbf{g} \in $ \GVI{} is defined by	
 	\[
 	\mathbf{g} = (g_1, g_2, g_3, g_4, g_5, g_6)
 	= \left( \mathbf{a}\!\cdot\!\mathbf{a},\,
@@ -261,19 +203,18 @@
 	2\,\mathbf{b}\!\cdot\!\mathbf{c},\,
 	2\,\mathbf{a}\!\cdot\!\mathbf{c},\,
 	2\,\mathbf{a}\!\cdot\!\mathbf{b} \right).
-	\]
-	
-	
+	\]		
 	The first three components represent squared edge lengths; the last three
-	encode interaxial angles via scalar products scaled by a factor of~2.
+	encode interaxial angles via scalar products scaled by a factor of~2. With
+	this factor the six components are the coefficients of the squared length
+	of a lattice vector: $|h\mathbf{a} + k\mathbf{b} + l\mathbf{c}|^2 =
+	g_1h^2 + g_2k^2 + g_3l^2 + g_4kl + g_5hl + g_6hk$.
 	
-	The space $S^6$ is the six-dimensional real vector space of Selling scalars
+	The space \SVI{} is the six-dimensional real vector space of Selling scalars
 	derived from scalar products among the four vectors
 	$\mathbf{a}, \mathbf{b}, \mathbf{c}, \mathbf{d}$, where
 	$\mathbf{d} = -\mathbf{a} - \mathbf{b} - \mathbf{c}$. A point
-	$\mathbf{s} \in S^6$ is defined by
-	
-	
+	$\mathbf{s} \in S^6$ is defined by	
 	\[
 	\mathbf{s} = (s_1, s_2, s_3, s_4, s_5, s_6)
 	= \left( \mathbf{b}\!\cdot\!\mathbf{c},\,
@@ -284,113 +225,117 @@
 	\mathbf{c}\!\cdot\!\mathbf{d} \right).
 	\]
 	
-	
-	Selling reduction places all reduced cells in the all-negative orthant of
-	$S^6$, a convex domain with uniform boundary behavior.
-	
 	\section{Overview of SELLA}
 	
 	SELLA is based on the observation that each of the 14 Bravais lattice types corresponds to one
-	or more linear subspaces in $S^6$. For each subspace, a projector is
-	constructed that maps any vector in $S^6$ to the closest point on that
+	or more linear subspaces in \SVI{}. For each subspace, a projector is
+	constructed that maps any vector in \SVI{} to the closest point on that
 	subspace in the least-squares sense. The orthogonal complement of the
 	projector (the ``perp'') measures the distance from a probe cell to the
 	subspace.
 	
-	The algorithm proceeds by generating all representations of all non-triclinic
-	Delone types (Figure~\ref{fig:delonegrid}, modified after \citeasnoun{Delone1975})
-	within the Selling-reduced domain, including those obtained by
-	boundary transforms. For each representation, a projector is computed. Given a
-	probe cell, its Selling-reduced vector is compared to each subspace by
-	applying the corresponding perp and computing the distance 
-	from the subspace as the norm of the resulting vector. The Bravais type(s) with the smallest
-	distance are reported.
+	Section~\ref{sec:fitting} describes how these projectors are assembled into a
+	library that covers every reduced representation of each Delone type
+	(Figure~\ref{fig:delonegrid}, modified after \citeasnoun{Delone1975}), how the
+	fit of a cell to a type is computed, including the search across the
+	faces of the reduced region (remediation), and when a type is reported as
+	a match. Section~\ref{sec:matching} works through an example, hen
+	egg-white lysozyme (PDB entry 1VDP); Section~\ref{sec:conventional}
+	describes the conventional cells that are reported, and
+	Section~\ref{sec:continuity} how the fits change when the input cell is
+	perturbed.
 	
-	\begin{quote}
-		
-		An example using hen eggwhite lysozyme (PDB entry 1vdp)
-		
-		
-		The unit cell is $P2_1~a=28.0,~  b=62.9,~   c= 60.6,~ 
-		\alpha=90,~ \beta=90.9,~    \gamma=90 $
-		
-		
-		Consider the case of primitive orthorhombic:
-		hen eggwhite lysozyme 1vdp
-		
-		
-		
-		The character for primitive orthorhombic (oP), O5 in Figure \ref{fig:delonegrid} is:
-		\[
-		\begin{bmatrix}
-			0 & 0 & 0 & 0 & 0 & 0 \\
-			0 & 0 & 0 & 0 & 0 & 0 \\
-			0 & 0 & 0 & 0 & 0 & 0 \\
-			0 & 0 & 0 & 1 & 0 & 0 \\
-			0 & 0 & 0 & 0 & 1 & 0 \\
-			0 & 0 & 0 & 0 & 0 & 1 \\
-			
-		\end{bmatrix}
-		\]
-		
-		And the perp is:
-		\[
-		\begin{bmatrix}
-			-1 & 0 & 0 & 0 & 0 & 0 \\
-			0 & -1 & 0 & 0 & 0 & 0 \\
-			0 & 0 & -1 & 0 & 0 & 0 \\
-			0 & 0 & 0 & 0 & 0 & 0 \\
-			0 & 0 & 0 & 0 & 0 & 0 \\
-			0 & 0 & 0 & 0 & 0 & 0 \\
-			
-		\end{bmatrix}
-		\]
-		
-		The unit cell expressed in space \SVI{} is:\\
-		S6   0.0, -26.7,   0.0, -757.3, -3956.4, -3645.7
-		
-		Multiplying the \SVI{} vector by the projector gives:
-		S6 0, 0, 0,  -757.3, -3956.4, -3645.7, which is an oP unit cell.
-		
-		Multiplying the \SVI{} vector by the perp give:
-		S6 0, 26.7, 0, 0, 0, 0.
-		which clearly has a norm of 26.7; the ratio of that norm
-		to the norm of the \SVI{} unit cell vector is: 0.005 (0.5\%), a tiny deviation from a primitive orthorhombic cell.
-		
-		
-	\end{quote}
-	
-	
-	
-	Sella is complete in the sense that all relevant Delone type subspaces are included.
-	It is continuous in the sense that small perturbations of the input cell lead to
-	small changes in the computed distances.
+	Section~\ref{sec:completeness} shows that the library covers every reduced
+	representation. Section~\ref{sec:graphics} describes the diagrams and
+	plots that the program CmdSella, which implements SELLA, writes for each
+	cell. Section~\ref{sec:validation} tests SELLA on 89\,539 cells from the
+	Protein Data Bank, and Section~\ref{sec:comparisons} compares its fits
+	with those of the \GVI{} program BGAOL \cite{Andrews2014}.
 	
 	
 	\section{Historical Background}
 	
-	Bravais (1850) classified lattices into 14 types based on geometric symmetry.
-	Delaunay (1932) refined this classification by examining the Dirichlet (Voronoi)
-	cell of the lattice and introduced 24 types, now called the Delone types. Several
-	of these correspond to the same Bravais type, but the Delone classification is
-	useful because it describes the local geometry of the lattice in a uniform way.
+	\citeasnoun{Bravais1850} classified lattices into 14 types by their
+	symmetry. \citeasnoun{Selling1874}, studying ternary quadratic forms,
+	introduced the six scalar products among the vectors $\mathbf{a}$,
+	$\mathbf{b}$, $\mathbf{c}$ and $\mathbf{d}$, where
+	$\mathbf{d} = -\mathbf{a} - \mathbf{b} - \mathbf{c}$, and a reduction that
+	makes all six of them zero or negative. \citeasnoun{Delaunay1932} adopted
+	these scalars and divided lattices into 24 types, now called the Delone
+	types, each described by a pattern of zero and equal values among the six
+	scalars of the reduced cell; \citeasnoun{Delone1975} gave a full account.
+	Several Delone types can belong to the same Bravais type.
 	
-	Selling (1874) introduced a reduction method based on six scalar products among
-	the vectors $\mathbf{a}, \mathbf{b}, \mathbf{c}, \mathbf{d}$, where
-	$\mathbf{d} = -\mathbf{a} - \mathbf{b} - \mathbf{c}$. Delaunay adopted these
-	scalars in his formulation of reduction. Andrews et al.\ (2019a, 2019b) later
-	showed that the Selling scalars form a natural coordinate system for a metric
-	space $S^6$ in which distances between lattices can be measured directly.
+	The reduced cell of \citeasnoun{niggli1928krystallographische} was the basis of the first computer
+	programs for lattice work. \citeasnoun{LawtonJacobson1965} tabulated the reduced cell types of
+	Niggli and wrote the program TRACER, which finds the reduced cell and the
+	transformation to it; the lattice type was then found by comparing the
+	scalars of the reduced cell with the tables, within experimental error.
+	\citeasnoun{Roof1967} corrected typographical
+	errors in the earlier tables and derived, from Niggli's matrices for the
+	general reduced cells, the special and degenerate cases for which no
+	classification had been given, combining them into an expanded table. In
+	effect, Roof was enumerating the boundary cases of Niggli reduction in
+	\GVI{}; SELLA meets the corresponding cases in \SVI{} through its face
+	arrangements.
 	
-	Zimmermann and Burzlaff (1985) used Selling scalars in their program DELOS,
-	treating the scalars as a list of six numbers. SELLA extends this idea by treating
-	the scalars as points in a linear space, allowing the use of projectors and
-	orthogonal complements to measure distances to the Bravais subspaces.
+	A different approach was introduced by \citeasnoun{LePage1982}, to avoid
+	the many branches needed to distinguish the cases of the Niggli table.
+	A lattice row is a twofold axis exactly when it is parallel to a
+	reciprocal lattice row and the scalar product of their periods is 1 or 2.
+	Starting from a cell based on three of the shortest lattice translations,
+	the method tests every direct and reciprocal row with indices of modulus
+	at most 2, and accepts a row as a twofold axis, exact or approximate, when
+	the angle between the two rows is below a limit (for example
+	$3^\circ$). The arrangement in space of the accepted axes determines the
+	lattice symmetry and most of the edges of the conventional cell.
 	
-	The 24 Delone types appear naturally in $S^6$, and their representation as linear
-	subspaces provides a convenient framework for classification. Three of the Delone
-	types (M3, M2B, and O3) correspond to boundaries between other types and do not
-	represent unique Bravais types. See Figure \ref{fig:delonegrid} for the names of the types.
+	\citeasnoun{Zimmermann1985} based their program DELOS on Selling
+	reduction and Delaunay's classification \cite{Burzlaff1985}. Each Delone
+	type is described by its pattern of zero and equal scalars; following
+	\citeasnoun{Patterson1957}, they added further patterns for the other forms
+	in which some types appear after reduction, giving 30 patterns in all.
+	After reduction, each scalar is marked as zero, or as equal to another
+	scalar, when it lies within a tolerance, and the marked pattern is looked
+	up in the stored list, which gives the Delone type and the change of basis
+	to a conventional cell. The tolerance starts at zero and is enlarged in
+	later cycles, so that types of higher symmetry are reported as it grows.
+	In this treatment the six scalars are a set of numbers to be compared with
+	one another, not the coordinates of a point in a space. There is no
+	distance from a cell to a type, and the tools of linear algebra are not
+	available.
+	
+	\citeasnoun{Andrews1988} were, as far as we know, the first to treat
+	lattices as points in a space. They wrote the six elements of the Niggli
+	matrix, with the off-diagonal elements doubled, as a vector in a
+	six-dimensional Euclidean space, which they called \GVI{}, in which each
+	non-triclinic Bravais type is described by linear subspaces of one to four
+	dimensions, and they
+	chose the Bravais type by the distance from the cell to its projections
+	into those subspaces; their program ITERATE did this.
+	
+	\citeasnoun{Macicek1992} took another approach in their program BLAF,
+	building on the matrix approach of \citeasnoun{Himes1987}. BLAF searches
+	for the integer matrices $M$ with determinant $+1$ that leave the metric
+	tensor $G$ of a Buerger-reduced cell unchanged, $G = M^{T} G M$, within
+	broad limits of accuracy. The matrices found form one of the seven
+	rotation groups 432, 622, 422, 32, 222, 2 and 1, which gives the crystal
+	system, and the average of the transformed tensors $M^{T} G M$ over the
+	group gives cell parameters that obey the symmetry exactly. No tables of
+	reduced forms are used.
+	
+	\citeasnoun{Andrews2014} gave a formal account of \GVI{} and the boundaries of Niggli
+	reduction within it; their program BGAOL, a descendant of ITERATE,
+	identifies lattice types in \GVI{}. \citeasnoun{Andrews2019a} and
+	\citeasnoun{Andrews2019b} showed that the Selling scalars are natural
+	coordinates for a second space, \SVI{}, in which distances between
+	lattices can also be measured directly. SELLA applies the projection
+	method of \citeasnoun{Andrews1988} in \SVI{}: each cell is a point in
+	\SVI{}, each Delone type is described by linear subspaces of \SVI{}, and
+	projectors and their orthogonal complements give the distance from the
+	cell to each Delone type, and from those to each Bravais type.
+	
+	Figure~\ref{fig:delonegrid} gives the names of the 24 Delone types, modified after \citeasnoun{Delone1975}.
 	
 	\section{Terminology and Representations}
 	
@@ -401,6 +346,808 @@
 	tetrahedron (see Figure~\ref{fig:tetrahedron}), provides a compact way to visualize which scalars are zero or which
 	pairs are equal. The labeling conventions have varied in the literature; Table \ref{table:ScalarConcordance}
 	summarizes several of these.
+	
+	
+	Figure~\ref{fig:O4_terminology} explains the entries of the Delone grid
+	(Figure~\ref{fig:delonegrid}), using O4 as the example.
+	
+	
+	\subsection{Characters}
+	\label{sec:characters}
+	
+	Each Delone type is described by its \emph{character}, a sequence of six
+	entries, one for each Selling scalar, in which each entry is 0 or a
+	letter. A 0 means that the scalar is zero, and scalars marked with the
+	same letter are equal. For example, the character of the rhombohedral type
+	R1 is \charseq{rrr sss} (Figure~\ref{figure:R1}): two sets of three equal
+	values. The character of the primitive monoclinic type M4 is
+	\charseq{00r stu} (Table~\ref{table:Projectors}): two zeros and four values
+	that are independent of one another.
+	
+	The vectors of \SVI{} that have the pattern of a character, whatever the
+	values of the letters, form a linear subspace of \SVI{}, because each
+	condition, a scalar equal to zero or two scalars equal, is a linear
+	equation. Characters give a compact description of these subspaces, and
+	are used to generate sample vectors and to construct projectors.
+	
+	\subsection{Example: constructing a projector from a character}
+	\label{sec:projectorExample}
+	
+	The character for M1A is \charseq{rrs ttu}. This says that \scalarsub{s}{1} equals
+	\scalarsub{s}{2}, so we replace \scalarsub{s}{1} and \scalarsub{s}{2} with
+	(\scalarsub{s}{1}+\scalarsub{s}{2})/2. In the same way, \scalarsub{s}{4} equals
+	\scalarsub{s}{5}, so we replace \scalarsub{s}{4} and \scalarsub{s}{5} with
+	(\scalarsub{s}{4}+\scalarsub{s}{5})/2. Scalars \scalarsub{s}{3} and
+	\scalarsub{s}{6} remain unchanged, so the projector is
+	\[
+	\begin{bmatrix}
+		1/2 & 1/2 & 0 & 0 & 0 & 0 \\
+		1/2 & 1/2 & 0 & 0 & 0 & 0 \\
+		0 & 0 & 1 & 0 & 0 & 0 \\
+		0 & 0 & 0 & 1/2 & 1/2 & 0 \\
+		0 & 0 & 0 & 1/2 & 1/2 & 0 \\
+		0 & 0 & 0 & 0 & 0 & 1
+	\end{bmatrix}.
+	\]
+	
+	%	\subsection{Zero patterns and equal-value multiplets}
+	%	
+	%	A zero value for a Selling scalar indicates that the corresponding vector lies on a
+	%	boundary of the Selling-reduced orthant. Equal-value multiplets indicate
+	%	additional symmetry. For example, the orthorhombic type O5 has character
+	%	\charseq{000 rst}, with three zeros and three independent values.
+	%	
+	%	These patterns determine the dimension of the subspace and the structure of the
+	%	projector associated with the type.
+	
+	\subsection{Delone types and Bravais types}
+	
+	The 24 Delone types divide lattices more finely than the 14 Bravais types,
+	and several Bravais types contain more than one Delone type; for example,
+	the triclinic Bravais type contains the three Delone types A1, A2 and A3.
+	Bravais types are named with the symbols recommended by the IUCr
+	\cite{deWolff1985}, for example hR; the one-face-centered orthorhombic and
+	monoclinic types are oS and mS, and SELLA gives them C-centered cells.
+	
+	SELLA uses the Delone types as the units of classification.
+	Each Delone type is defined by a single character (Figure~\ref{fig:delonegrid},
+	Table~\ref{table:Projectors}), and that character specifies one linear
+	subspace of \SVI{}. The reflections and boundary transforms carry this
+	subspace to the other subspaces that describe the same type in other
+	reduced representations; Table~\ref{table:Arrangements} gives their number
+	(36 for O4, for example).
+	
+	\section{Geometry of the Delone types in \SVI{}}
+	
+	Selling reduction places every cell in the reduced cone, the region of
+	\SVI{} where all six scalars are zero or negative (the all-negative
+	orthant). The subspace of a character is not confined to the reduced
+	cone. For M4 it consists of all vectors \((0,0,r,s,t,u)\), and the reduced
+	vectors of the type are those with $r, s, t, u \le 0$, the part of the
+	subspace that lies in the reduced cone. Each Bravais type corresponds to
+	the subspaces of its Delone types.
+	
+	\subsection{Dimension}
+	
+	The dimension of the subspace of a character is the number of different
+	letters in it, since each letter is one free value. For example:
+	\begin{itemize}
+		\item M4 (mP), \charseq{00r stu}, has four letters, so its subspace is
+		four-dimensional;
+		\item O5 (oP), \charseq{000 rst}, has three letters, so its subspace is
+		three-dimensional;
+		\item R1 (hR), \charseq{rrr sss}, has two letters, so its subspace is
+		two-dimensional.
+	\end{itemize}
+	Table~\ref{table:FreeParameters} groups the types by their number of free parameters.
+	
+	\subsection{Types that are boundaries between other types}
+	
+	The number of free parameters follows the crystal system: every
+	monoclinic Delone type has four and every orthorhombic Delone type has
+	three, with three exceptions. M3 and M2B (mS) have three, and O3 (oI) has
+	two. Each of these three is itself a boundary: its subspace is
+	the boundary between the subspaces of other Delone types, so a cell close
+	to one of them is also close to a neighboring type.
+	
+	\subsection{Reflections and boundary transforms}
+	\label{sec:reflections}
+	
+	The 24 reflections of \SVI{} \cite{Andrews2019a} correspond to the 24
+	permutations of the four vectors $\mathbf{a}, \mathbf{b}, \mathbf{c},
+	\mathbf{d}$. Each reflection rearranges the six Selling scalars without
+	changing their values or signs, so one character can be written in as
+	many as 24 ways; Figure~\ref{fig:delonegrid} uses the forms chosen by
+	\citeasnoun{Delaunay1932}.
+	
+	Selling reduction uses six boundary transforms, one for each scalar;
+	\citeasnoun{Andrews2019a} tabulate them. When $s_i > 0$, the boundary
+	transform $R_i$ is a change of basis that makes $s_i$ negative. The
+	transforms are linear, and each is its own inverse. Repeating such steps
+	ends in the reduced cone. On the face $s_i = 0$ of the reduced cone,
+	$R_i$ changes no value and only exchanges two slots
+	(Section~\ref{sec:library}).
+	
+	
+	% New methods section, spliced 2026-11-20 from Section5_Fitting.tex
+	% (replaces the old section "The SELLA Algorithm").
+	\section{Fitting a cell to a Delone type}
+	\label{sec:fitting}
+	
+	\subsection{Arrangements and projectors}
+	\label{sec:arrangements}
+	
+	The \SVI{} vector of a cell is formed from the four vectors
+	$\mathbf{a}, \mathbf{b}, \mathbf{c}$ and
+	$\mathbf{d} = -(\mathbf{a} + \mathbf{b} + \mathbf{c})$
+	(Section~\ref{sec:definitions}). We refer to its six positions
+	$s_1,\dots,s_6$ as slots. Following \citeasnoun{Delone1975},
+	two scalars that share no vector are called opposite; the opposite pairs
+	are
+	$(1,4) = (\mathbf{b\cdot c}, \mathbf{a\cdot d})$,
+	$(2,5) = (\mathbf{a\cdot c}, \mathbf{b\cdot d})$ and
+	$(3,6) = (\mathbf{a\cdot b}, \mathbf{c\cdot d})$.
+	The 24 reflections (Section~\ref{sec:reflections}) permute the slots in
+	ways that keep each opposite pair together. Each reflection
+	corresponds to a change of basis with determinant $+1$. The reflections
+	map the reduced cone onto itself and do not change the lattice, so a
+	reduced vector is defined only up to them.
+	
+	The character of a Delone type (Section~\ref{sec:characters}) is a
+	sequence of six entries, one for each slot, each a letter or 0; it is
+	the form of the type given by \citeasnoun{Delone1975}
+	(Figure~\ref{fig:delonegrid}). Applying a reflection to the character
+	permutes its entries and gives another sequence, which describes the
+	same Delone type in another reduced representation; the face
+	permutations introduced in Section~\ref{sec:library} do the same. We call
+	all of these sequences, including the character itself, the
+	arrangements of the type. In an arrangement the letters are renamed in
+	order of first appearance; for example, \charseq{00a abc} is an
+	arrangement of O4, whose character is \charseq{00r sst}. In a given
+	arrangement, the slots that hold the same letter form a letter group.
+	
+	The projector of an arrangement averages each letter group and sets the
+	zero slots to 0:
+	\[
+	P = \sum_{k} \frac{1}{|G_k|}\, \mathbf{1}_{G_k} \mathbf{1}_{G_k}^{T},
+	\qquad \mathrm{perp} = I - P,
+	\]
+	where $G_k$ are the letter groups and $\mathbf{1}_{G_k}$ is the vector with
+	1 in the slots of $G_k$ and 0 elsewhere. For \charseq{00a abc} the letter
+	groups are $\{3,4\}$, $\{5\}$ and $\{6\}$, so $P$ zeroes $s_1$ and $s_2$,
+	replaces $s_3$ and $s_4$ by their mean, and keeps $s_5$ and $s_6$. The
+	projectors of the 24 characters themselves are listed in
+	Table~\ref{table:Projectors}.
+	
+	\subsection{The arrangement library}
+	\label{sec:library}
+	
+	A Delone type has several arrangements, because one lattice has several
+	reduced representations. When a scalar $s_i$ is positive, Selling
+	reduction applies a boundary transform. Any of the 24 reflections can
+	follow it, so the boundary transform for $s_i$ is one of 24 equally valid
+	choices. Applied to a vector on the face $s_i = 0$, these 24 give in
+	general 24 different vectors, four on each of the six faces, because a
+	reflection can also move the zero to another slot.
+	\citeasnoun{Delone1975} describes the two choices that leave the result on
+	the face $s_i = 0$ and exchange only two slots; they differ by a
+	reflection. We use the transforms $R_i$ tabulated by
+	\citeasnoun{Andrews2019a}, which are of this kind. We call the exchange of
+	two slots that $R_i$ makes on the face $s_i = 0$
+	(Section~\ref{sec:reflections}) the face permutation $F_i$. For the
+	tabulated transforms, $F_1$ exchanges slots 3 and 5, $F_2$ 3 and 4,
+	$F_3$ 2 and 4, $F_4$ 2 and 3, $F_5$ 1 and 3, and $F_6$ 1 and 2; the
+	other choice for $s_1$, for example, exchanges slots 2 and 6 instead.
+	Because the two choices differ by a reflection, they give the same set
+	of arrangements.
+	
+	The initial library holds, for each type, the closure of its character
+	under the 24 reflections and the face permutations at the character's
+	own zeros: 249 arrangements for the 24 types
+	(Table~\ref{table:Arrangements}).
+	
+	The need for more than one pattern per type was recognized earlier.
+	Following \citeasnoun{Patterson1957}, DELOS stores more than one pattern
+	for some Delone types, 30 patterns for the 24 types
+	\cite{Zimmermann1985}, and in \GVI{} \citeasnoun{Andrews1988} measured
+	distances from all the nearly Buerger-reduced cells of the input, not
+	from one cell alone. The initial library carries this idea through for
+	each type: it contains every pattern in which a reduced representation
+	of a lattice of that type can appear.
+	
+	We say that a vector in \SVI{} matches an arrangement when it has 0 in
+	the arrangement's zero slots and equal values within each of its letter
+	groups. A reduced vector that matches an arrangement, in which every
+	letter is nonzero and different letters have different values,
+	represents a lattice of the arrangement's own Delone type. For lattices
+	of that type the initial library is complete: every reduced
+	representation of such a lattice matches one of the type's
+	arrangements.
+	
+	A reduced vector can also match an arrangement with one or more of its
+	letters equal to 0. Such a vector represents a lattice of a different,
+	more symmetric Delone type. For example, a vector that matches the O2
+	arrangement \charseq{aab cc0} with $c = 0$ represents a lattice of type
+	O3. The fit to a Delone type is the distance to the nearest vector that
+	matches any of its arrangements, so the fit to O2 must also find such
+	O3 lattices. For these lattices the initial library is not complete.
+	Because one of its letters is 0, the O3 lattice has more zero scalars
+	than the character of O2, and the face permutations at those additional
+	zeros give reduced representations of it that match no O2 arrangement
+	in the initial library. Two of its reduced representations are
+	\begin{align*}
+		\mathbf{x} &= (-10, -20, 0, -10, -20, 0), \\
+		R_3\mathbf{x} &= (-10, -10, 0, -20, -20, 0).
+	\end{align*}
+	$R_3\mathbf{x}$ matches the O2 arrangement \charseq{aab cc0} with $c = 0$,
+	but $\mathbf{x}$, with its equal values in opposite slots, matches no O2
+	arrangement; the nearest vector that does is 10.0 away. Fitted at
+	$\mathbf{x}$ alone, O2 would report a fit of 10 to a lattice that has
+	an exact O2 match, and the fits would violate the nesting
+	$\mathrm{fit}(\mathrm{O2}) \le \mathrm{fit}(\mathrm{O3})$, which must
+	hold because every O3 lattice has a representation that matches an O2
+	arrangement.
+	
+	The missing arrangements are found by a fixed procedure: for each
+	arrangement of a type, set every proper subset of its letters to zero
+	(discarding patterns in which one of the four vectors $\mathbf{a}$,
+	$\mathbf{b}$, $\mathbf{c}$, $\mathbf{d}$, called the superbase, would
+	have zero length),
+	close the result under the reflections and the face permutations at its
+	zeros, and keep the maximal patterns that match no arrangement of the
+	type. This gives 143 face arrangements for 11 types
+	(Table~\ref{table:Arrangements}). Each is the pattern of a reduced
+	representation of a lattice of a more symmetric Delone type
+	(R1 with its letter $r = 0$ is C5, O2 with $t = 0$ is O3), and the list
+	of that more symmetric type already contains it. The 143 therefore need
+	no new matrices: each type borrows the corresponding projectors of the
+	more symmetric type (Appendix~\ref{app:face}). With them the library
+	holds 392 arrangements. In a batch of 220 perturbed O3 cells,
+	$\mathrm{fit}(\mathrm{O2}) > \mathrm{fit}(\mathrm{O3})$ occurred for 93
+	cells without the face arrangements and for none with them. That the
+	extended library is complete is shown in Section~\ref{sec:completeness}.
+	
+	\subsection{The constrained projection}
+	\label{sec:constrained}
+	
+	The fit of a Delone type to a representation $\mathbf{c}$ of the input is
+	the distance from $\mathbf{c}$ to the nearest reduced point $\mathbf{y}$
+	of any of the type's arrangements. The unconstrained projection
+	$P\mathbf{c}$ can have positive scalars, and is then not a reduced
+	representation of any lattice of the type; distances to such points
+	understate the fit. Because the letter groups of one arrangement do not
+	overlap, the nearest reduced point is found one letter group at a time:
+	each letter group takes the value $\min(0, \text{mean of } \mathbf{c}
+	\text{ over the group})$, and zero slots are 0. This is exact. It differs
+	from $P\mathbf{c}$ only where $P\mathbf{c}$ would be positive, and then it
+	puts the target on a face of the cone. For a reduced input every group
+	mean is $\le 0$, so the constrained and unconstrained projections agree.
+	
+	\subsection{Remediation: fitting across faces}
+	\label{sec:remediation}
+	
+	The boundary transforms are not isometries (the singular values of $R_i$
+	range from 0.382 to 2.618), so the distance between two lattices depends on the
+	representation in which it is measured. A cell near a face may be close to
+	a lattice of a type whose nearest representation lies across that face,
+	where no projection of the reduced vector $\mathbf{x}$ alone can reach it.
+	SELLA therefore also fits each type at other representations of the
+	input. We call this search across faces remediation; it has the following
+	steps:
+	\begin{enumerate}
+		\item form the candidates: the 24 reflections of $R_i\mathbf{x}$ for
+		each $i$, the 36 products $R_j R_i \mathbf{x}$, and longer products of
+		up to eight transforms in which each transform crosses a face whose
+		scalar, in the representation it is applied to, is at most
+		$f\,|\mathbf{x}|$ in magnitude, and each product passes the test of
+		the next step (shortest first, duplicates dropped, at most 200);
+		\item keep a candidate only if its largest scalar is at most
+		$f\,|\mathbf{x}|$, where the cutoff $f$ is a fixed fraction of the
+		length of $\mathbf{x}$; we use $f = 0.10$;
+		\item fit the type to each kept candidate; if a candidate lowers the
+		type's fit, Selling reduce it and repeat the search from it, for as
+		long as the fit improves;
+		\item offer the winning candidates of all types as further candidates
+		to every other type.
+	\end{enumerate}
+	The fit of the type is the smallest value found, including the value at
+	$\mathbf{x}$; the program keeps the change of basis that leads to the winning
+	candidate. The longer products matter when several scalars that are zero
+	for the type are pushed slightly positive: the nearest representation
+	can then be several faces away from $\mathbf{x}$. In a test with cells
+	of every Delone type perturbed by 1\% of $|\mathbf{s}|$, the search with
+	at most two transforms missed it for 11 of 480 cells, all of types C5, H4
+	and T5, each of which needed three; at 3\%, a very elongated hP cell
+	needed seven.
+	
+	When no scalar of $\mathbf{x}$ is within $f\,|\mathbf{x}|$ of zero, no
+	candidate passes the test of the second step and the search cannot
+	change any fit (Appendix~\ref{app:proofs}), so it is skipped. For cells far from all faces
+	the fit is then just the constrained projection of $\mathbf{x}$, at a cost
+	of about 0.5~ms per cell on a laptop computer; the full search takes about
+	0.1~s.
+	
+	The cutoff $f$ is part of the definition of the fit, not only a limit on
+	the search; its effect is discussed in Section~\ref{sec:continuity}.
+	
+	\subsection{Bravais types and containment}
+	\label{sec:containment}
+	
+	The fit of a Bravais type is the smallest fit among its Delone types. A
+	lattice of one Bravais type can also be a lattice of a less symmetric one
+	(Table~\ref{table:Containment}); \citeasnoun{Grimmer2015} gives the
+	partial order. A Bravais type $L$ of lower symmetry contains a type $H$
+	of higher symmetry when every lattice of type $H$ is also a lattice of
+	type $L$. In \SVI{} this means that every lattice of type $H$ has at
+	least one reduced representation that matches an arrangement of a Delone
+	type of $L$; other reduced representations of the same lattice need not.
+	As a result, the fit of $L$ computed from the arrangements can exceed the
+	fit of $H$. Since the fitted lattice of $H$ is also a lattice of type
+	$L$, the fit of $L$ is then lowered to that of $H$. With the face arrangements in place this
+	rarely changes a value; a run over 660 near-boundary cells changed none.
+	
+	\subsection{Matching, and an example}
+	\label{sec:matching}
+	
+	A Bravais type is reported as matching when its fit is less than
+	$\delta\,|\mathbf{s}|$, where $|\mathbf{s}|$ is the length of the reduced
+	input vector and $\delta = 0.02$ by default. The triclinic types A1, A2
+	and A3 are not reported, because SELLA searches only for types of higher
+	symmetry.
+	
+	As an example, take hen egg-white lysozyme in PDB entry 1VDP, $P2_1$,
+	$a = 28.0$, $b = 62.9$, $c = 60.6$~\AA, $\alpha = \gamma = 90$,
+	$\beta = 90.9^\circ$. Its reduced \SVI{} vector is
+	\begin{align*}
+		\mathbf{s} &= (0,\ -26.65,\ 0,\ -757.35,\ -3956.41,\ -3645.71), \\
+		|\mathbf{s}| &= 5433.1~\text{\AA}^2.
+	\end{align*}
+	For the oP arrangement \charseq{000 abc} of O5 the projector is the
+	diagonal matrix $P = \mathrm{diag}(0,0,0,1,1,1)$, and the perp is
+	$I - P = \mathrm{diag}(1,1,1,0,0,0)$, so
+	\begin{align*}
+		P\mathbf{s} &= (0,\ 0,\ 0,\ -757.35,\ -3956.41,\ -3645.71), \\
+		(I - P)\,\mathbf{s} &= (0,\ -26.65,\ 0,\ 0,\ 0,\ 0).
+	\end{align*}
+	$P\mathbf{s}$ is reduced, so the constrained projection equals it, and the
+	distance is $26.65$~\AA$^2$, or 0.49\% of $|\mathbf{s}|$: the cell is
+	within the default tolerance of being a primitive orthorhombic lattice. 	As a conventional cell (Section~\ref{sec:conventional}), the nearest primitive orthorhombic lattice has $a = 27.52$, $b = 62.90$,
+	$c = 60.38$~\AA\ and all angles $90^\circ$.
+	
+	
+	\subsection{Conventional cells}
+	\label{sec:conventional}
+	
+	For each Bravais type that matches, SELLA reports two conventional cells
+	and one matrix:
+	\begin{itemize}
+		\item the idealized cell, the fitted lattice of the type, which has the
+		symmetry of the type exactly;
+		\item the input lattice in the same setting; for exact input the two
+		cells are equal, and otherwise their difference shows how far the input
+		departs from the symmetry;
+		\item the matrix whose rows give the conventional axes $\mathbf{A}$,
+		$\mathbf{B}$, $\mathbf{C}$ in terms of the axes $\mathbf{a}$,
+		$\mathbf{b}$, $\mathbf{c}$ of the cell as it was entered, centered or
+		not.
+	\end{itemize}
+	They are found in the following steps.
+	\begin{enumerate}
+		\item The fit of a type can be found on any of its arrangements, in the
+		library or among the face arrangements. A search over the 24 reflections
+		and the boundary transforms takes the fitted vector to the type's
+		character. A boundary transform $R_i$ is used only where slot $i$ of the
+		fitted vector is 0, where it is the face permutation $F_i$, so every
+		step keeps the vector reduced. The same change of basis is applied to
+		the input.
+		\item For each Delone type a fixed matrix gives $\mathbf{A}$,
+		$\mathbf{B}$, $\mathbf{C}$ in terms of $\mathbf{a}$, $\mathbf{b}$,
+		$\mathbf{c}$ for a vector that matches the character
+		(Table~\ref{table:Centering}). For example, the character of O4 is
+		\charseq{00r sst}, so that $\mathbf{a}\cdot\mathbf{a} =
+		\mathbf{b}\cdot\mathbf{b}$ and $\mathbf{c}$ is perpendicular to
+		$\mathbf{a}$ and $\mathbf{b}$; then $\mathbf{A} = \mathbf{a} -
+		\mathbf{b}$, $\mathbf{B} = \mathbf{a} + \mathbf{b}$, $\mathbf{C} =
+		\mathbf{c}$ is a C-centered orthorhombic cell.
+		\item For the monoclinic types the cell from the table has the right
+		symmetry and centering but is not unique, and $\beta$ can be far from
+		$90^\circ$; values near $155^\circ$ were seen. The axes $\mathbf{a}$ and
+		$\mathbf{c}$ are therefore reduced in the plane perpendicular to the
+		unique axis $\mathbf{b}$. For mP this is Gaussian reduction, with
+		$a \le c$. For mS, $\mathbf{a}$ may change only by even multiples of
+		$\mathbf{c}$, which keeps the C centering, and $\mathbf{c}$ by any
+		multiple of $\mathbf{a}$. In both cases $\beta \ge 90^\circ$. When
+		$\beta$ of the C-centered cell exceeds $120^\circ$, the I-centered cell
+		is given as well. This reduction is found on the idealized cell and
+		applied to both cells.
+		\item Every change of basis from the entered cell up to the character
+		(Selling reduction, the change to the winning representation in the
+		search across faces, and the first step) is recorded as a $6 \times 6$
+		matrix acting on \SVI{}. Such a matrix determines the $3 \times 3$
+		matrix of the change of basis up to an overall sign, since
+		$\mathbf{M}$ and $-\mathbf{M}$ give the same scalar products, and
+		requiring a determinant of $+1$ removes the sign. Multiplying by the
+		matrices of the second and third steps gives the reported matrix. For
+		centered input its entries can be fractions such as $\frac{1}{2}$. As a
+		check, the program applies the matrix to the entered cell and compares
+		the result with the reported input cell.
+	\end{enumerate}
+	
+	The settings are the usual ones: monoclinic cells have $\mathbf{b}$
+	unique, and mS is given as C-centered. Rhombohedral lattices are reported on
+	rhombohedral axes, as a primitive cell, and are printed with the letter
+	P, which is valid for a rhombohedral cell in its own setting. On
+	input, a cell given with R or H may be on either rhombohedral or
+	hexagonal axes; SELLA determines which and converts it accordingly. The
+	centering matrices of
+	Table~\ref{table:Centering} were checked on 1000 random lattices of each
+	Delone type, for the centering and for the symmetry of the resulting
+	cell.
+	
+	% New subsection, 2026-11-20 (replaces the old "Continuity").
+	\subsection{Continuity and the cutoff}
+	\label{sec:continuity}
+	
+	For a fixed representation $\mathbf{c}$ of the input, the distance from
+	$\mathbf{c}$ to the nearest reduced vector that matches an arrangement is a
+	continuous function of $\mathbf{c}$, and so is its minimum over the
+	finitely many arrangements of a type. Small changes of the input cell
+	therefore produce small changes in the fit, as long as the set of
+	representations that is searched does not change. Figures~\ref{fig:M4}
+	and~\ref{fig:O5} show this near the faces of the cone: varying the two zero
+	scalars of M4 over a circle in the $(s_1, s_2)$ plane gives a continuous
+	curve of distances to M4, and varying the three zero scalars of O5 over a
+	sphere gives a continuous surface; Figure~\ref{fig:O4} shows the same
+	for O4.
+	
+	The set of representations that is searched can change, however, because
+	of the cutoff of remediation, and its effect depends on how large the fit
+	is. There are two cases.
+	
+	A fit larger than the matching tolerance can jump. A candidate from
+	remediation (Section~\ref{sec:remediation}) is
+	used only if its largest scalar is at most $f\,|\mathbf{x}|$, where
+	$\mathbf{x}$ is the reduced input. Two cells that are almost the same
+	can therefore admit different candidates: a candidate whose largest scalar
+	is just below the limit for one cell can be just above it for the other.
+	If that candidate gave the smallest fit, the two cells have very
+	different fits to the type, although the cells themselves are nearly
+	equal. We saw this in a series of cells along a straight path in \SVI{},
+	starting at the cell
+	$a = 10$, $b = 10.1$, $c = 10$~\AA, $\alpha = \beta = 90$,
+	$\gamma = 90.1^\circ$: the fits of O1A and T1 jumped by 5.7 and by 10 to
+	16~\AA$^2$ at two places along the path where candidates of the form
+	$R_j R_i \mathbf{x}$ stopped being admitted, although the cells
+	changed smoothly from one to the next. Any fixed cutoff has this
+	effect, so $f$ is part of the definition of the fit, not only a limit on
+	the search.
+	
+	A fit smaller than the matching tolerance does not jump in this way.
+	Because the constrained projection keeps the target in the cone, a
+	candidate whose largest scalar is $p > 0$ is at least $p$ from any target.
+	A fit below $\delta\,|\mathbf{x}|$ can therefore come only from a
+	candidate less than $\delta\,|\mathbf{x}|$ outside the cone, which every
+	cutoff $f \ge \delta$ admits. For the candidates generated directly from
+	$\mathbf{x}$, the Bravais types reported as matching thus do not depend on
+	$f$ for $f \ge \delta$ (Appendix~\ref{app:proofs}). The argument does not
+	cover candidates reached through a chain of earlier candidates, in the
+	longer products and in the repeated search, since each link must also
+	pass the cutoff. We tested this on 1017 cells: 40 perturbed lattices of
+	each of the 24 Delone types, displaced from their type by 0.2\% to 3\% of
+	$|\mathbf{x}|$, and the 57 cells of Table~\ref{tab:PDBCells}; 693 of the
+	cells have a scalar within $0.1\,|\mathbf{x}|$ of zero. Runs with
+	$f = 0.05$, 0.10 and 0.20 gave the same matches for every cell and every
+	type. The fits differed in 1174 of the 24\,408 pairs of cell and type, and
+	in each of these the fit was larger than $0.10\,|\mathbf{x}|$. With
+	$f = 0.02$, equal to $\delta$, 40 pairs in 9 cells, all displaced by 2\% to
+	3\% from types C5, H4, O4, O5 and T5, did not match although they matched
+	at the larger cutoffs: the representation that gives a fit below
+	$\delta\,|\mathbf{x}|$ is reached only through candidates that a cutoff
+	of $\delta$ rejects. The default cutoff, $f = 0.10$, is well clear of
+	this.
+	
+	
+	\section{Completeness of the library}
+	\label{sec:completeness}
+	
+	The fit of a cell to a Delone type is taken over the arrangements of that
+	type (Section~\ref{sec:fitting}). The library of arrangements is complete
+	when it misses no reduced representation: for each Delone type $T$, every
+	reduced representation of every lattice that has a reduced representation
+	matching an arrangement of $T$ also matches an arrangement of $T$ in the
+	library. This section shows that the library of 392 arrangements
+	(Table~\ref{table:Arrangements}) has this property.
+	
+	\subsection{The reduced representations of one lattice}
+	
+	The completeness of the library, shown below, rests on one fact: any
+	reduced representation of a lattice can be obtained from any other by a
+	sequence of reflections and face permutations, each face permutation $F_i$
+	applied where $s_i$ is exactly 0. This follows from a theorem of
+	\citeasnoun{Voronoi1908}.
+	
+	It helps to picture the reduced cone, the all-negative orthant of \SVI{},
+	as one tile. Most points of \SVI{} are not
+	reduced: at least one of their scalars is positive. For each change of
+	basis there is a region of such points that this particular change of
+	basis makes reduced; that region is a copy of the reduced cone, moved
+	to another place in \SVI{}. Voronoi proved (see \citeasnoun{ConwaySloane1992} for an account
+	in English) that these copies fill the
+	region of \SVI{} that describes real cells, with no gaps and no overlaps,
+	and that two copies that touch share a whole face, much as unit cells
+	fill a crystal.
+	
+	From this picture it follows that any two reduced representations of a
+	lattice can be obtained from each other by reflections and face
+	permutations. A lattice whose six scalars are all strictly negative lies
+	inside the reduced cone and in no other copy, so its reduced
+	representation is unique apart from the 24 reflections, which only
+	relabel the four vectors $\mathbf{a}, \mathbf{b}, \mathbf{c}, \mathbf{d}$.
+	Now take a reduced representation in which one scalar, $s_i$, is exactly 0
+	and the other five are zero or negative. Its point then lies on the face
+	$s_i = 0$ of the reduced cone. On the other side of this face $s_i$ is
+	positive, so no point there is reduced. The unreduced copy of the reduced
+	cone that lies there is the region of points that the boundary transform $R_i$
+	makes reduced. Applied to a point on the face itself, $R_i$ acts as the
+	face permutation $F_i$ (Section~\ref{sec:reflections}), and the result
+	is again reduced. So the
+	lattice has a second reduced representation, obtained from the first by
+	$F_i$. Because neighboring copies always meet face to face, one can go
+	from any copy that contains the point of the lattice to any other,
+	crossing one face at a time, and each crossing is a face permutation at a
+	zero scalar. Every reduced representation is therefore reached.
+	
+	Voronoi's theorem is stated for regions of a particular kind, and the
+	reduced cone is one of them. To see this, write a lattice vector as
+	$\mathbf{x} = n_1\mathbf{a} + n_2\mathbf{b} + n_3\mathbf{c} +
+	n_4\mathbf{d}$, where the integers $n_i$ are its indices; since
+	$\mathbf{a} + \mathbf{b} + \mathbf{c} + \mathbf{d} = 0$, adding the same
+	integer to all four indices gives the same vector. Expanding
+	$\mathbf{x}\cdot\mathbf{x}$ gives Selling's identity,
+	\begin{align*}
+		|\mathbf{x}|^2 = {} & -s_1(n_2-n_3)^2 - s_2(n_1-n_3)^2 - s_3(n_1-n_2)^2 \\
+		& - s_4(n_1-n_4)^2 - s_5(n_2-n_4)^2 - s_6(n_3-n_4)^2 .
+	\end{align*}
+	The six squared differences of indices are the same for every cell; only
+	their coefficients $-s_1, \dots, -s_6$ depend on the cell, and for a
+	reduced cell all six are zero or positive. Voronoi's regions are exactly
+	of this kind: each is the set of cells whose squared lengths are sums,
+	with coefficients zero or positive, of a fixed set of squared integer
+	expressions, one for each pair of shortest vectors of a particular
+	lattice. Here the six differences $n_i - n_j$ correspond to the six pairs
+	of shortest vectors of the face-centered cubic lattice (its 12 nearest
+	neighbors), and in three dimensions every region of Voronoi's kind is a
+	copy of this one \cite{ConwaySloane1992}.
+	
+	\citeasnoun{ConwaySloane1992} prove the result of this subsection in
+	another form (their Theorem~1), and we confirmed by computer experiments that their
+	description and ours agree.
+	
+	\subsection{Completeness of the extended library}
+	
+	Let $T$ be a Delone type, and consider first a lattice of type $T$
+	itself. Its reduced vector matches an arrangement of $T$ with every
+	letter nonzero and different letters different, so its only zero
+	scalars are those in the zero slots of the arrangement. As shown above,
+	any of its reduced representations can be obtained from any other by
+	applying reflections and the face permutations at those zeros, and
+	these are exactly the operations under which the initial library is
+	closed (Section~\ref{sec:library}).
+	
+	A lattice of a more symmetric type that has a reduced representation
+	matching an arrangement of $T$ has one or more letters of that arrangement
+	equal to 0. The procedure of Section~\ref{sec:library} sets every proper
+	subset of the letters of every arrangement of $T$ to 0 and closes the
+	result under the reflections and the face permutations at its zeros; for
+	the same reason, this produces every reduced representation of every such
+	lattice. The procedure keeps the patterns that match no arrangement of $T$,
+	and of these only the maximal ones: a pattern that matches a larger kept
+	pattern, with a further letter set to 0 or two letters made equal, is
+	reached by the projection onto the larger one. Giving letters equal values
+	instead creates no new zeros, so no further face permutations apply and
+	nothing new arises. The 249 arrangements of the initial library and the
+	143 face arrangements together are therefore complete.
+	
+	\subsection{A numerical test}
+	
+	The preceding subsections show that the extended library is complete
+	in principle; a random test checks that the program builds it correctly.
+	Up to 2\,000 trials were made for each of the 24 types; trials that
+	started from an invalid cell, with a vector of zero length, were
+	discarded, leaving 42\,600 in all. Each trial took an
+	arrangement of the type, set each of its letters to 0 with probability
+	0.35, gave the other letters random values between $-3$ and $-0.5$,
+	applied between 1 and 11 random boundary transforms followed by a
+	reflection, Selling reduced the result, and tested whether the reduced
+	vector matched an arrangement of the type (to a relative tolerance of
+	$10^{-8}$). With the initial library, the 11 types that receive face
+	arrangements failed in 83 (O2) to 825 (M1B) of their trials; with the
+	extended library there were no failures for any type. The test is limited
+	to sequences of at most 11 transforms, to one range of values, and to
+	superbases in which no vector has zero length.
+	
+	\section{Graphical output}
+	\label{sec:graphics}
+	
+	For each input cell CmdSella writes three SVG files. Their names share a
+	stem made of the date, the time, a run number and the position of the
+	cell in the input, for example \texttt{SEL\_2026-11-23.11\_03\_22\_3694\_1};
+	two of the files add a suffix to the stem. Figures~\ref{fig:graphicsGrimmer},
+	\ref{fig:graphicsDeloneTree} and \ref{fig:graphicsFitPlots} show the three
+	files for the cell $a = 10.25$, $b = 10.74$, $c = 21.08$~\AA,
+	$\alpha = 78.96$, $\beta = 75.97$, $\gamma = 61.49^\circ$, which is
+	close to a C-centered monoclinic lattice.
+	
+	The file without a suffix (Figure~\ref{fig:graphicsGrimmer}) is the
+	diagram of the partial order of the 14 Bravais types of
+	\citeasnoun{Grimmer2015}, essentially as he published it, with the fit of
+	each Bravais type in a box beside its node. Dashed lines mark the
+	conjugate relationships. Beside the diagram is the list of projected best
+	fits: for each matching Delone type, the nearest lattice of that type and
+	its fit.
+	
+	The file with the suffix \texttt{\_delonetree}
+	(Figure~\ref{fig:graphicsDeloneTree}) is the same diagram, modified to
+	show the Delone types. Each node lists its Delone types with their fits;
+	nodes that hold more than one Delone type are drawn as ellipses. A label
+	on a line between two nodes states which Delone types of the lower type
+	contain each Delone type of the higher type
+	(Section~\ref{sec:containment}); for example, the label ``O4 via M1A, M1B,
+	M2A'' on the line from oS to mS means that every lattice of type O4 has a
+	reduced representation that matches an arrangement of M1A, M1B or M2A. An
+	asterisk means that every Delone type of the lower type contains it.
+	
+	The file with the suffix \texttt{\_fit\_plots}
+	(Figure~\ref{fig:graphicsFitPlots}) has two plots, one for the 24 Delone
+	types and one for the 14 Bravais types. In each, the types are placed
+	along the horizontal axis in order of increasing fit, so that A1 or aP,
+	whose fit is always 0, is at the left, and the fits are plotted on a
+	logarithmically compressed vertical axis. Dashed horizontal lines mark
+	0.1\%, 1\% and 5\% of $|\mathbf{s}|$, which bracket the default matching
+	tolerance $\delta = 2\%$. A list beside the plots gives the Delone types
+	of each Bravais type with their fits. In many cases a distinct break
+	separates a group of small fits, the types the lattice plausibly has,
+	from the rest; in the example the break follows mS, at 0.150~\AA$^2$,
+	and the next type, hR, is at 18.2~\AA$^2$. In other cases, especially
+	for cells near triclinic, there is no distinct break.
+	
+	\section{Validation Against Data}
+	\label{sec:validation}
+	
+	To test SELLA, 89\,539 unit cells were extracted from the Protein Data Bank
+	\cite{Bernstein1977,Berman2000}. Each cell was Selling-reduced
+	and classified using SELLA.
+	
+	All but 57 cells fit their published Bravais types exactly, at zero
+	distance.
+	The 57 exceptions do not have the symmetry their space groups require.
+	For most of them the departure is only rounding of the cell edges, below
+	0.06\% of $|\mathbf{s}|$. A few depart much further. In 1C50 (space group
+	$P4_32_12$) the deposited edges are $a = 129.174$ and $b = 127.174$~\AA,
+	and in 1H9S and 1H9R ($P4_1$) $a$ and $b$ differ by exactly 1~\AA; these
+	whole-number differences suggest typing errors at deposition. The list
+	of 57 cells was sent to the PDB in 2018. The PDB replied that
+	differences in the second or third decimal place would be made
+	consistent when the archive files are next updated, and that for the
+	larger differences the authors would be asked to verify the cell and
+	space group \cite{Young2018}.
+	
+	Table \ref{tab:PDBCells} lists the 57 cells, their assigned types, and their distances.
+	
+	A second test has a known answer. For each of the 24 Delone types, 50
+	cells of that type were generated, and each was perturbed five times in
+	\SVI{} by a random vector orthogonal to $\mathbf{s}$, of length 0.1\%,
+	1\% or 3\% of $|\mathbf{s}|$: 6000 perturbed cells at each length. A
+	perturbed cell lies within that distance of a lattice of the generating
+	type, so its fit to the type can be no larger. The unperturbed cells fit
+	their types at zero distance. At 0.1\% and 1\% the fit was within the
+	bound for every cell. At 3\% it exceeded the bound for 4 of the 6000
+	cells. In each of these the perturbation was longer than the smallest
+	nonzero scalar of the generating cell (in the most extreme, an edge of
+	0.23~\AA{} beside edges of 8.4~\AA); the other 361 cells for which this
+	was true were within the bound. The cells of types C5, H4 and T5 are the most
+	demanding: when a perturbation pushes two or more of their zero scalars
+	positive, the nearest representation lies several faces away from the
+	reduced cell, and it was this test that showed the need for the longer
+	products in the remediation search (Section~\ref{sec:remediation}).
+	
+	\section{Comparisons}
+	\label{sec:comparisons}
+	
+	Table~\ref{table:Comparisons} compares the SELLA fit with the output of
+	BGAOL \cite{Andrews2014}, which works in \GVI{}, for the cells of
+	Table~\ref{tab:PDBCells}, and with the lattice-symmetry search of cctbx
+	\cite{cctbx}, which uses the method of \citeasnoun{LePage1982}. cctbx does
+	not report a distance; it reports the largest angle by which the
+	approximate twofold axes of a lattice symmetry depart from exact ones.
+	
+	The three programs measure different quantities, but they agree on how
+	well each cell fits its lattice type (Figure~\ref{fig:comparison}). For
+	the 45 primitive cells whose deposited angles are exact, the SELLA fit and
+	the BGAOL distance agree to the precision that BGAOL prints: only the
+	scalars that hold the squared edges depart from the lattice type, and
+	those are the same numbers in \SVI{} and \GVI{}. For the other 12 cells
+	the BGAOL distance is between 0.86 and 3.4 times the SELLA fit, and
+	between 1.8 and 2.4 times it for seven of them. Over all 57 cells, the
+	Spearman rank correlation between the two is 0.99.
+	
+	The cctbx value is an angle and cannot be compared with a distance
+	directly, but for most of the cells the two can be related exactly. For
+	the 44 primitive tP and hP cells whose deposited angles are exact, the
+	only departure from the lattice type is $a \ne b$. cctbx then reports the
+	tilt of the twofold axes along the face diagonals,
+	$\delta = k\,|a-b|/\bar{a}$ in radians, with $\bar{a} = (a+b)/2$, $k = 1$
+	for tP and $k = 2/\sqrt{3}$ for hP; the SELLA fit is the distance from
+	$\mathbf{s}$ to its projection, which for tP is $|a^2-b^2|/\sqrt{2}$. The
+	values of both programs agree with these expressions, to the precision
+	printed, for all 44 cells. The two measures therefore rank these cells
+	differently only through the size of the cell: $\delta$ depends on
+	$|a-b|/\bar{a}$, while the fit divided by $|\mathbf{s}|$ also depends on
+	$c$, which contributes to $|\mathbf{s}|$. For 1VYI, with $c = 106$ beside
+	$a = 44$~\AA, the fit is a smaller fraction of $|\mathbf{s}|$ than
+	$\delta$ would suggest. For 12 cells cctbx reports $\delta = 0.000^\circ$,
+	below the precision it prints; their SELLA fits are all at most 0.0011\%
+	of $|\mathbf{s}|$. Over all 57 cells the rank correlation between $\delta$
+	and the fit divided by $|\mathbf{s}|$ is 0.90, and over the 45 cells with
+	$\delta > 0$ it is 0.95. With its default tolerance of $5^\circ$, cctbx
+	accepts the lattice type required by the space group for every cell (the
+	largest $\delta$ is $0.894^\circ$), as SELLA does with its tolerance of
+	2\% of $|\mathbf{s}|$ (the largest fit is 1.35\%); in both, and in BGAOL,
+	1C50 has the largest misfit.
+	
+	
+	\section{Discussion}
+	
+	SELLA provides a uniform geometric framework for Bravais lattice
+	determination. The use of \SVI{} avoids the complications of the
+	Niggli-reduced region in \GVI{}. Because the Selling-reduced domain is a
+	single orthant, it is straightforward
+	to enumerate all representations of each Delone type and to construct the
+	corresponding projectors.
+	
+	Use of the projector--perp formulation gives a clear metric of fit. The fit
+	of a cell to a Delone type is the distance to the nearest reduced vector
+	that matches one of the type's arrangements, found by projection in the
+	reduced representation of the cell and, by remediation, in a few nearby
+	representations across the faces of the cone. The cutoff that limits
+	remediation can make
+	large fits change abruptly, but it does not affect which types are
+	reported as matching (Section~\ref{sec:continuity}), so the method is
+	suitable for experimental data.
+	
+	The method is also computationally efficient. The library holds 392
+	arrangements. For a cell far from all faces of the cone, the fits are
+	constrained projections of the reduced vector, at about 0.5~ms per cell on
+	a laptop computer; with remediation, a cell takes about 0.1~s.
+	
+	\section{Conclusion}
+	
+	SELLA determines the Bravais type of a unit cell from the six scalars of
+	Selling reduction. Each cell is a point in \SVI{}, each Delone type is
+	described by linear subspaces of \SVI{}, and the fit of a cell to a type
+	is its distance to the nearest reduced vector of that type, computed with
+	projectors. Remediation extends the fit to representations across the
+	faces of the reduced cone, and the library of 392 arrangements on which
+	it rests is complete. The same procedure applies to exact and to
+	approximate symmetry, with a single tolerance for matching. In a test on
+	89\,539 cells from the Protein Data Bank, every cell except 57 fit its
+	published Bravais type exactly, and the 57 exceptions were cases where the
+	deposited cell data do not precisely fit the asserted type. For each matching type SELLA also reports the
+	conventional cell and the change of basis from the cell as entered.
+	
+	\begin{figure}
+		\centering
+		\includegraphics[angle=90,height=0.7\textheight]{DeloneGridClaude_2}
+		\caption{
+			The 24 Delone types arranged by lattice system, modified after \citeasnoun{Delone1975}.  
+			Each type is shown with its Bravais tetrahedron, using zeros and slash marks to indicate
+			the character (zero pattern and equal-value multiplets).  
+			These characters determine the dimension and structure of the corresponding linear
+			subspace in \SVI{} used by SELLA.
+		}
+		\label{fig:delonegrid}
+	\end{figure}
+	
 	\begin{figure}
 		\centering
 		\includegraphics[width=0.35\linewidth]{PQRSTU.eps}
@@ -413,341 +1160,107 @@
 		
 	\end{figure}
 	
-	The contents of Figure \ref{fig:delonegrid} (all of the Delone types) for each type are
-	described in Figure \ref{fig:O4_terminology}.
-	
-	
-	\subsection{Characters}
-	
-	For reduced cells in $S^6$, each Bravais type is represented by a linear subspace
-	that includes the origin. The structure of each such subspace is described by its
-	\emph{character}, a symbolic representation indicating which scalars are zero and
-	which are equal. For example, the character for the rhombohedral type R1 is
-	\((rrr\,sss)\), 
-	(see Figure~	\ref{figure:R1})
-	indicating two triplets of equal values. The primitive monoclinic
-	type M4 has character \((00r\,stu)\) (see Figure \ref{fig:O4_terminology}), indicating two zeros and four independent
-	values.
-	
-	Characters provide a compact way to describe the geometry of each subspace and
-	are useful for generating sample vectors and constructing projectors.
-	
-	The SELLA algorithm proceeds by generating all representations of the non-triclinic Delone types (see Figure~\ref{fig:delonegrid} for their designations) within the Selling-reduced domain, including those obtained by boundary transforms. For each representation, a projector is computed. Given a probe cell, its Selling-reduced vector is compared to each subspace by applying the corresponding perp, and the Bravais type(s) with the smallest distance are reported.
-	
-	\begin{quote}
-		Constructing a projector from a character
-		
-		Use Delone type M1A as an example\\
-		The character for M1 is (rrs ttu). This says that \scalarsub{s}{1} equal \scalarsub{s}{2}
-		so we will replace scalarsub{s}{1} and \scalarsub{s}{2} with (\scalarsub{s}{1}+\scalarsub{s}{2})/2. The same needs to be 
-		done for scalarsub{s}{4} and scalarsub{s}{3}. Scalars
-		scalarsub{s}{3} and scalarsub{s}{6} will remain unchanged, so
-		the projector should be:		
-		\[
-		\begin{bmatrix}
-			1/2 & 1/2 & 0 & 0 & 0 & 0 \\
-			1/2 & 1/2 & 0 & 0 & 0 & 0 \\
-			0 & 0 & 1 & 0 & 0 & 0 \\
-			0 & 0 & 0 & 1/2 & 0 & 0 \\
-			0 & 0 & 0 & 0 & 1/2 & 0 \\
-			0 & 0 & 0 & 0 & 0 & 1 \\			
-		\end{bmatrix}
-		\]
-	\end{quote}
-	
-	%	\subsection{Zero patterns and equal-value multiplets}
-	%	
-	%	A zero value for a Selling scalar indicates that the corresponding vector lies on a
-	%	boundary of the Selling-reduced orthant. Equal-value multiplets indicate
-	%	additional symmetry. For example, the orthorhombic type O5 has character
-	%	\((000\,rst)\), with three zeros and three independent values.
-	%	
-	%	These patterns determine the dimension of the subspace and the structure of the
-	%	projector associated with the type.
-	
-	\subsection{Delone types and Bravais types}
-	
-	The 24 Delone types are a finer geometric classification of the 14 Bravais types. Some Bravais types correspond to
-	multiple Delone types; for example, there are 3 Delone types (A1, A2, A3)
-	for triclinic Bravais lattices. Three Delone types (M3, M2B, O3) correspond to boundaries
-	between other types and do not represent unique Bravais types.
-	
-	SELLA uses the Delone types as the fundamental units for classification;
-	each Delone type corresponds to a single linear subspace in $S^6$.
-	
-	\section{Geometry of Bravais Subspaces in \SVI{}}
-	
-	Each Bravais type corresponds to one or more linear subspace in $S^6$. These
-	subspaces are defined by the patterns of zero values and equal-value multiplets in the
-	character. For example, the subspace for M4 (mP) consists of all vectors of the form
-	\((0,0,r,s,t,u)\) with $r,s,t,u < 0$.
-	
-	The subspaces are linear because the Selling scalars are linear functions of the
-	metric tensor. The Selling-reduced domain is the all-negative orthant, so each
-	subspace is the intersection of a linear subspace with this orthant.
-	Up to 24 reflections (permutations) of a general \SVI{} vector are allowed,
-	but the particular ones used in Figure~\ref{fig:delonegrid} are those chosen by \citeasnoun{Delaunay1932}
-	
-	\subsection{Dimension}
-	
-	The dimension of a subspace is determined by the number of independent scalars.
-	For example:
-	\begin{itemize}
-		\item M4(mP) has two zeros and four independent values, so its subspace is
-		four-dimensional.
-		\item O5 (oP) has three zeros and three independent values, so its subspace is
-		three-dimensional.
-		\item R1 (hR) has two triplets of equal values, so its subspace is two-dimensional.
-	\end{itemize}
-	
-	\subsection{Degenerate types}
-	
-	Three Delone types (M3, M2B, O3) correspond to boundaries of other types.
-	These 3 subspaces have reduced dimension and do not represent unique Bravais
-	types. A probe cell close to one of these subspaces will also be close to an adjacent subspace.
-	
-	\begin{quote}
-		content...  \emph{LCA}
-	\end{quote}
-	
-	\subsection{Reflections and boundary transforms}
-	
-	The 24 ``reflections'' ( of $S^6$ correspond to permutations and sign changes of the
-	Selling scalars. These reflections map each points in a subspace to 24 equivalent copies.
-	
-	Boundary transforms are associated with each of the 6 boundaries of the
-	subspace of reduced cells: i.e. regions where one (or more) of the 
-	scalars has a zero value; these transforms map a
-	vector on one side of a boundary to a vector on the other side, which
-	if often in a different region of the reduced subspace. The transforms
-	are linear and self-inverse. See \citeasnoun{Andrews2019b} for
-	the tablulation of the boundary transforms.
-	
-	\subsection{Continuity}
-	
-	Because the subspaces are linear and the domain or Selling-reduced vectors is convex, distances from a
-	probe cell to the subspaces vary continuously with perturbations of the input cell. This is
-	important for treating experimental error and approximate symmetry. For
-	example, varying the two zero scalars in M4 over a circle in the $(s_1,s_2)$
-	plane produces a continuous curve of distances to the M4 subspace (see Figure \ref{fig:M4}).
-	
-	Similarly, varying the three zeros in O5 over a sphere produces a continuous
-	surface of distances. These continuity properties are used in Section~8 to
-	demonstrate the completeness of SELLA.
-	
-	
-	\section{The SELLA Algorithm}
-	
-	SELLA classifies a probe cell by measuring its distance to the subspaces
-	associated with the Delone types. The algorithm has three main components:
-	generation of sample vectors, construction of projectors and perps, and
-	evaluation of distances.
-	
-	\subsection{Generating sample vectors}
-	
-	Each Delone type is represented by a linear subspace in $S^6$. To construct a
-	projector for a type, we begin by generating a representative vector for that
-	subspace.
-	
-	\paragraph{Step 1: Initial vector.}
-	Choose a random vector in $S^6$ with no zeros and no duplicate values. The
-	values should be large enough that adding or subtracting the smallest
-	representable floating-point number (DBL\_MIN \footnote{``DBL\_MIN'' is the C++
-		specification for the smallest number that added to a double precision
-		value of X will cause a change in the value. Here DBL\_MIN will
-		be used as a placeholder for such a small, rather neglible,
-		number.}) does not change them. This
-	value will later be used to mark positions of zeros.
-	
-	\paragraph{Step 2: Apply projectors.}
-	For each Delone type, multiply the initial vector by the projector (see Section \ref{constructProjectors}) associated
-	with that type. The result is a sample vector lying in the subspace.
-	
-	\paragraph{Step 3: Boundary transforms and reflections.}
-	If the sample vector contains zeros, apply the appropriate boundary transform
-	for each zero. Because boundary transforms do not commute, all orderings must
-	be considered. For each transformed vector, generate the 24 reflections
-	(permutations and sign changes allowed by Selling reduction). Store all
-	results.
-	
-	This process generates a complete set of sample vectors for each Delone type.
-	Duplicates are removed at the end.
-	
-	\subsection{Constructing projectors and perps}
-	\label{constructProjectors}
-	Each sample vector encodes the structure of its subspace through its zeros and
-	duplicate values. A projector matrix is constructed as follows.
-	
-	\paragraph{Step 1: Zero DBL\_MIN entries.}
-	Any entry equal to DBL\_MIN is set to zero.
-	
-	\paragraph{Step 2: Diagonal entries.}
-	For each scalar $s_i$,
-	
-	
-	\[
-	m_{ii} =
-	\begin{cases}
-		0, & \text{if } s_i = 0 \text{ or } \mathrm{Fraction}(s_i) = 0, \\
-		\mathrm{Fraction}(s_i), & \text{otherwise},
-	\end{cases}
-	\]
-	
-	
-	where $\mathrm{Fraction}(s_i)$ is the reciprocal of the number of occurrences
-	of the value $s_i$ in the vector. For example, if the vector is 
-	[-1, -2, -3,-4, -1, -6], the values of Fraction(1) and Fraction(5)
-	are 0.5; the remaining Fraction values are 1.
-	
-	\paragraph{Step 3: Off-diagonal entries.}
-	For $i \neq j$,	
-	
-	\[
-	m_{ij} =
-	\begin{cases}
-		\mathrm{Fraction}(s_j), & \text{if } s_i = s_j \text{ or } |s_j| > 0, \\
-		0, & \text{otherwise}.
-	\end{cases}
-	\]
-	
-	
-	
-	The perp for a subspace is obtained by subtracting the projector from the
-	identity matrix. The norm of the vector result of multiplying
-	an \SVI{} vector by the perp gives the
-	distance from the probe to the subspace.
-	
-	\subsection{Evaluating a probe cell}
-	
-	Given a probe cell:
-	
-	\begin{enumerate}
-		\item Convert the cell to its Selling-reduced form in $S^6$. Then 
-		for each Delone type:
-		\begin{enumerate}
-			\item 		Apply the perp to the probe vector.
-			\item 		Compute the norm of the result.
-		\end{enumerate}
-		\item 	 Identify the Delone type with the smallest distance.
-		
-	\end{enumerate}	
-	
-	The corresponding Bravais type is reported or all of them
-	can be enumerated.
-	
-	\section{Completeness and Correctness}
-	
-	SELLA is complete in the sense that every relevant subspace is included in the
-	library of projectors. The justification has three parts.
-	
-	\subsection{Coverage of the fundamental unit}
-	
-	All Bravais lattice types within the Selling-reduced domain (all scalars
-	non-positive) have their projectors generated. The 24 reflections of a reduced cell
-	cover all equivalent representations. Points near boundaries are handled by
-	boundary transforms.
-	
-	\subsection{Boundary transforms preserve proximity}
-	
-	Consider a probe cell infinitesimally close to a Delone subspace with one zero scalar.
-	Let $p$ be the closest point on the subspace. Applying the boundary transform
-	to both $p$ and the probe produces a new pair of points in a different
-	representation of the same type. The distance between them remains
-	infinitesimal. This argument extends to cases with two or three zeros.
-	
-	\subsection{No missing subspaces}
-	
-	Suppose a probe lies outside the subspace of reduced vectors but is near an undiscovered
-	subspace withing the reduced region. If the probe is near a boundary defined by a single zero, applying
-	the boundary transform moves both the probe and the subspace into the
-	fundamental unit. Since all subspaces within and on the boundaries of the
-	fundamental unit have been enumerated, the putative subspace must already be in
-	the library. The same reasoning applies to cases with two or three zeros.
-	
-	Thus, after applying all boundary transforms and reflections, no subspace is
-	missed. In total, 239 non-triclinic subspaces are generated (249 if triclinic
-	cases are included).
-	
-	\section{Validation Against Data}
-	
-	To test SELLA, 89\,539 unit cells were extracted from the Protein Data Bank
-	(Bernstein et al., 1977; Berman et al., 2000). Each cell was Selling-reduced
-	and classified using SELLA.
-	
-	All but 57 cells were found at zero distance from their assigned Bravais type.
-	The 57 exceptions were identified as incorrect unit cells for their assigned
-	types. The distances were small, indicating modest deviations from the correct
-	parameters. These cases were later corrected (Burley, 2018).
-	
-	Table \ref{tab:PDBCells} lists the 57 cells, their assigned types, and their distances.
-	
-	\section{Comparisons}
-	
-	Several measures have been proposed for comparing unit cells. Table \ref{table:} compares
-	SELLA distances with:
-	
-	\begin{itemize}
-		\item the $G^6$ distance,
-		\item the BGAOL $Z$ score,
-		\item the XDS quality index (QI),
-		\item a scaled version of QI.
-	\end{itemize}
-	
-	SELLA provides a direct geometric measure in $S^6$ and behaves smoothly under
-	perturbations. The examples in Table \ref{table:} illustrate that SELLA distances correlate
-	well with other measures while providing a clear interpretation as the distance
-	to a linear subspace.
-	
-	
-	\section{Discussion}
-	
-	SELLA provides a uniform geometric framework for Bravais lattice
-	determination. The use of $S^6$ avoids the complications of the Niggli-reduced
-	region in $G^6$, where non-convexity and mixed open/closed boundaries require
-	special handling. In contrast, the Selling-reduced domain is convex, and all
-	boundary operations are linear and self-inverse. This makes it straightforward
-	to enumerate all representations of each Delone type and to construct the
-	corresponding projectors.
-	
-	Use of the projector--perp formulation gives a clear metric of fit. The distance from a
-	probe cell to a Bravais type is simply the norm of the perp applied to the
-	Selling-reduced vector. This distance measure behaves smoothly under perturbations,
-	making the method suitable for experimental data. The examples in Section~9
-	show that SELLA identifies incorrect unit cells reliably and that the distances
-	provide a meaningful measure of deviation.
-	
-	The method is also computationally efficient. Once the library of projectors is
-	constructed, classification of a probe cell requires only matrix--vector
-	multiplications. The number of projectors is modest (239 non-triclinic types),
-	and the operations are inexpensive.
-	
-	\section{Conclusion}
-	
-	SELLA uses Selling reduction and the geometry of $S^6$ to provide a simple and
-	complete method for Bravais lattice determination. Each Bravais type is
-	represented by one or more linear subspaces, and distances to these subspaces
-	are computed using projectors and their orthogonal complements. The method
-	handles experimental error and approximate symmetry in a uniform way and
-	produces clear, interpretable metrics of fit.
-	
-	The 24 Delone types appear naturally in this framework, and the method
-	correctly identifies all types in large data sets. SELLA provides a practical
-	tool for crystallographers and a geometric foundation for further work on
-	lattice classification and comparison.
-	
-	\section*{Figures}
+	\begin{figure}
+		\caption{The entry for O4 from the Delone grid
+			(Figure~\ref{fig:delonegrid}), chosen only as an example, with labels
+			explaining each part of an entry.}
+		\label{fig:O4_terminology}
+		\includegraphics[width=12cm]{O4_terminology}
+	\end{figure}
 	
 	\begin{figure}
 		\centering
-		\includegraphics[angle=90,height=0.7\textheight]{DeloneGridClaude_2}
-		\caption{
-			The 24 Delone types arranged by lattice system, modified after \citeasnoun{Delone1975}.  
-			Each type is shown with its Bravais tetrahedron, using zeros and slash marks to indicate
-			the character (zero pattern and equal-value multiplets).  
-			These characters determine the dimension and structure of the corresponding linear
-			subspace in $S^6$ used by SELLA.
-		}
-		\label{fig:delonegrid}
+		\includegraphics{R1.png}
+		\caption{The entry for R1 from the Delone grid
+			(Figure~\ref{fig:delonegrid}), after \citeasnoun{Delone1975},
+			illustrating Delone's method of showing the character. The
+			tetrahedron has one edge for each Selling scalar; edges with the
+			same number of marks have equal scalars, and an edge marked 0 has
+			a zero scalar. The Delone type is given in the upper left corner,
+			and the Bravais type with the character at the bottom.}
+		\label{figure:R1}
+	\end{figure}
+	
+	\begin{figure}
+		\caption{Delone type M4, character \charseq{00r stu}. The two zero
+			scalars $s_1$ and $s_2$ of an M4 lattice are replaced by the 100
+			points $(s_1, s_2)$ of a circle of radius 0.1 centered at the origin,
+			giving 100 new cells; the other four scalars are kept. The circle
+			lies in the null space of the M4 projector, so before reduction
+			every new cell is 0.1 from M4. The circle is drawn in red. Each new
+			cell is Selling reduced, and its fit to M4 is plotted in blue, in
+			the direction of its circle point, at that distance from the
+			origin. Where the new cell is already reduced, the fit is 0.1 and
+			the blue points lie on the circle; elsewhere the fit is smaller and
+			they lie inside it.}
+		\label{fig:M4}
+		\includegraphics[width=12cm]{M4-100-2-zeros}
+	\end{figure}
+	
+	\begin{figure}
+		\caption{Delone type O5, character \charseq{000 rst}. As in
+			Figure~\ref{fig:M4}, the three zero scalars of an O5 lattice are
+			replaced by the points of a sphere of radius 0.1 centered at the
+			origin, which lies in the null space of the O5 projector. Each new
+			cell is Selling reduced, and its fit to O5 is plotted, in the
+			direction of its point on the sphere, at that distance from the
+			origin; 50\,000 points are plotted.}
+		\label{fig:O5}
+		\includegraphics[width=12cm]{O5-50K-3-zeros}
+	\end{figure}
+	
+	\begin{figure}
+		\caption{Delone type O4, character \charseq{00r sst}. As in
+			Figure~\ref{fig:M4}, the two zero scalars and the difference
+			between the two equal scalars, the three directions of the null
+			space of the O4 projector, are replaced by the 100\,000 points of
+			a sphere of radius 0.01 centered at the origin, so that before
+			reduction every new cell is 0.01 from O4. The initial points are
+			drawn in red. Each new cell is Selling reduced, and its fit to O4
+			is plotted in blue, in the direction of its point on the sphere, at
+			that distance from the origin.}
+		\label{fig:O4}
+		\includegraphics[width=12cm]{O4_Cropped-2-zeros-1-pair}
+	\end{figure}
+	
+	\begin{figure}
+		\caption{The fits (\AA$^2$) of the 14 Bravais types for the cell of
+			Section~\ref{sec:graphics}, shown on the partial order of the
+			Bravais types of \citeasnoun{Grimmer2015}.}
+		\label{fig:graphicsGrimmer}
+		\includegraphics[width=12cm]{SellaGrimmer}
+	\end{figure}
+	
+	\begin{figure}
+		\caption{The diagram of Figure~\ref{fig:graphicsGrimmer} for the same
+			cell, with the Delone types of each Bravais type and their fits
+			(\AA$^2$), and labels showing which Delone types contain which Bravais
+			types.}
+		\label{fig:graphicsDeloneTree}
+		\includegraphics[width=12cm]{SellaDeloneTree}
+	\end{figure}
+	
+	\begin{figure}
+		\caption{The fits (\AA$^2$) for the same cell of the 24 Delone types
+			(upper plot) and the 14 Bravais types (lower plot), each sorted in
+			increasing order, with lines at
+			0.1\%, 1\% and 5\% of $|\mathbf{s}|$.}
+		\label{fig:graphicsFitPlots}
+		\includegraphics[width=12cm]{SellaFitPlots}
+	\end{figure}
+	
+	\begin{figure}
+		\caption{SELLA compared with BGAOL and cctbx for the cells of
+			Table~\ref{tab:PDBCells} (Table~\ref{table:Comparisons}). (a) The
+			BGAOL \GVI{} distance against the SELLA fit, both in \AA$^2$, for
+			all 57 cells. Filled circles: primitive cells
+			whose deposited angles are exact; they lie on the line $y = x$. Open
+			circles: the other cells; the dashed line is $y = 2x$. (b) The cctbx
+			maximal angular difference $\delta$ against the SELLA fit as a
+			percentage of $|\mathbf{s}|$. Cells for which cctbx reports
+			$\delta = 0.000^\circ$ are plotted at $0.0005^\circ$.}
+		\label{fig:comparison}
+		\includegraphics[width=12cm]{SellaComparison}
 	\end{figure}
 	
 	
@@ -758,42 +1271,20 @@
 			%			labels for the six Selling scalars.}
 		%	\end{figure}	
 	
-	\begin{figure}
-		\centering
-		\includegraphics{R1.png}
-		\caption{Delone types: entry for rhombohedral cells.}
-		\label{figure:R1}
-	\end{figure}
 	
 	%	\begin{figure}[h]
 		%		\centering
 		%		% \includegraphics{figure2_placeholder}
 		%		\caption{Placeholder for Figure~2. Suggested content: schematic comparison of
-			%			the Niggli-reduced region in $G^6$ and the Selling-reduced orthant in $S^6$.}
+			%			the Niggli-reduced region in \GVI{} and the Selling-reduced orthant in \SVI{}.}
 		%	\end{figure}
 	
 	%	\begin{figure}[h]
 		%		\centering
 		%		% \includegraphics{figure3_placeholder}
 		%		\caption{Placeholder for Figure~3. Suggested content: example of a Bravais
-			%			subspace in $S^6$ showing zero patterns and equal-value multiplets.}
+			%			subspace in \SVI{} showing zero patterns and equal-value multiplets.}
 		%	\end{figure}
-	
-	\begin{figure}[h]
-		\centering
-		% \includegraphics{figure4_placeholder}
-		\caption{Placeholder for Figure~4. Suggested content: continuity test for a
-			subspace such as M4, showing distances along a circle in the $(s_1,s_2)$ plane.}
-	\end{figure}
-	
-	\begin{figure}[h]
-		\centering
-		% \includegraphics{figure5_placeholder}
-		\caption{Placeholder for Figure~5. Suggested content: comparison of SELLA
-			distances with other measures (G6 distance, BGAOL $Z$ score, XDS QI).}
-	\end{figure}
-	
-	
 	
 	
 	% Appendices appear after the main body of the text. They are prefixed by
@@ -807,17 +1298,93 @@
 	% Acknowledgements come after the appendices
 	
 	
+	% Appendices, 2026-11-20.
+	\appendix
+	
+	\section{The face arrangements}
+	\label{app:face}
+	
+	Table~\ref{table:FaceArrangements} lists the 143 face arrangements of
+	Section~\ref{sec:library}, in the notation of Section~\ref{sec:arrangements}:
+	six entries, one for each slot, with letters renamed in order of first
+	appearance. None of them matches an arrangement of its own type in the
+	initial library. Each is an arrangement of the more symmetric type given in
+	Table~\ref{table:Arrangements}, whose projector the type borrows.
+	
+	\section{Two properties of remediation}
+	\label{app:proofs}
+	
+	\subsection{When the search can be skipped}
+	
+	Let $\mathbf{x}$ be the reduced input and $L = f\,|\mathbf{x}|$, and
+	suppose that $|x_k| > L$ for every slot $k$. Up to the exchange of two
+	slots, the boundary transform $R_i$ negates $x_i$, adds $x_i$ to the four
+	slots that share a vector with slot $i$, and subtracts $x_i$ from the slot
+	opposite $i$. Every candidate then has a scalar larger than $L$, and so
+	fails the test of Section~\ref{sec:remediation}:
+	\begin{enumerate}
+		\item $R_i\mathbf{x}$ has the value $|x_i| > L$ in one slot, and so do
+		its 24 reflections, which only rearrange the scalars.
+		\item For $j$ neither $i$ nor opposite $i$, slot $j$ of $R_i\mathbf{x}$
+		holds $x_j + x_i$, and $R_j R_i\mathbf{x}$ has the value
+		$|x_j| + |x_i| > L$ in one slot.
+		\item For $j$ opposite $i$, slot $j$ of $R_i\mathbf{x}$ holds
+		$x_j - x_i$, which is close to 0 when the two values are nearly equal;
+		but $R_j R_i\mathbf{x}$ has the value $|x_j| > L$ in one slot.
+		\item $R_i R_i\mathbf{x} = \mathbf{x}$, and the reflections of
+		$\mathbf{x}$ give the same fits as $\mathbf{x}$, since the arrangements
+		of every type are closed under the reflections.
+		\item A longer product is formed only if its first transform
+		crosses a face whose scalar is at most $L$ in magnitude; there is no
+		such face, so there are no longer products.
+	\end{enumerate}
+	So the first round of the search finds no improvement, no later round
+	runs, the winning candidate of every type is $\mathbf{x}$, and the
+	candidates passed between types are only these winners. The result equals
+	the fit at $\mathbf{x}$ exactly. The argument holds for the present
+	candidates (one- and two-step transforms, longer products through
+	near-zero faces, and the winners of other types); any other longer search
+	would need it to be redone.
+	
+	\subsection{Matching does not depend on the cutoff}
+	
+	Let $\mathbf{y}$ be a target of the constrained projection
+	(Section~\ref{sec:constrained}); all its scalars are $\le 0$. If a candidate
+	$\mathbf{c}$ has a scalar $p > 0$, then
+	$|\mathbf{c} - \mathbf{y}| \ge p$, since that slot of $\mathbf{y}$ is at
+	most 0. A fit below $\delta\,|\mathbf{x}|$ can therefore come only from a
+	candidate whose largest scalar is below $\delta\,|\mathbf{x}|$, and every
+	cutoff $f \ge \delta$ admits such a candidate. Conversely, a candidate that
+	some cutoff $f \ge \delta$ rejects has a fit of at least
+	$f\,|\mathbf{x}| \ge \delta\,|\mathbf{x}|$, so it cannot lower a fit that is
+	already below $\delta\,|\mathbf{x}|$. The fits below the matching tolerance,
+	and so the reported matches, are the same for every $f \ge \delta$. This
+	covers the candidates generated from $\mathbf{x}$. In the longer products
+	and in the repeated search, a candidate is reached only through earlier
+	candidates that also had to pass the cutoff, and the argument does not
+	cover that chain. The test described in Section~\ref{sec:continuity}
+	found that this changed matches only at $f = \delta$ itself, for 40 of
+	the 24\,408 pairs of cell and type; for $f = 0.05$, 0.10 and 0.20 the
+	matches were the same.
+	
+	\section{Availability of code}
+	\label{refAvailability}
+	
+	The code for SELLA, in the program CmdSella, and related software tools
+	are available on GitHub, at
+	\url{https://github.com/duck10/LatticeRepLib.git}.
+	
 	\ack{{\bf Acknowledgements}}
 	Careful copy-editing and corrections by Frances C. Bernstein are 
 	gratefully acknowledged.  	Our thanks to Jean Jakoncic and Alexei Soares for 
-	helpful conversations and access to data and facilties at 
+	helpful conversations and access to data and facilities at 
 	Brookhaven National Laboratory.
 	% References are at the end of the document, between \begin{references}
 		% and \end{references} tags. Each reference is in a \reference entry.
 	
 	\ack{{\bf Funding information}}      
 	
-	Funding for this research was provided in part by: US Department of Energy Offices of Biological and Environmental Research and of Basic Energy Sciences (grant No. DE-AC02-98CH10886 ; grant No. E-SC0012704); U.S. National Institutes of Health (grant No. P41RR012408; grant No. P41GM103473; grant No. P41GM111244; grant No. R01GM117126, grant No. 1R21GM129570; grant No. P30GM133893); Dectris, Ltd.
+	Funding for this research was provided in part by: US Department of Energy Offices of Biological and Environmental Research and of Basic Energy Sciences (grant No. DE-AC02-98CH10886 ; grant No. E-SC0012704); U.S. National Institutes of Health (grant No. R35GM151988, grant No. P41RR012408; grant No. P41GM103473; grant No. P41GM111244; grant No. R01GM117126, grant No. 1R21GM129570; grant No. P30GM133893); Dectris, Ltd., grant No. R24GM154040
 	
 	
 	%-------------------------------------------------------------------------
@@ -836,14 +1403,14 @@
 			& \rotatebox{80}{\citeasnoun{Henry1952}  }
 			& \rotatebox{80}{\citeasnoun{Patterson1957} }
 			& \rotatebox{80}{\citeasnoun{Burzlaff1985}}
-			&\rotatebox{80}{\citeasnoun{andrews2019} } \\	
+			&\rotatebox{80}{\citeasnoun{Andrews2019a} } \\	
 			\midrule
-			g&P&h$_{23}$&$a_2.s_3$&\scalarsub{s}{1}\\		
-			k&R&h$_{12}$&$a_1.a_3$&\scalarsub{s}{3}\\		
-			l&S&h$_{14}$&$a_1.a_2$&\scalarsub{s}{4}\\		
-			m&T&h$_{24}$&$a_1.a_4$&\scalarsub{s}{5}\\		
-			h&Q&h$_{13}$&$a_2.a_4$&\scalarsub{s}{2}\\		
-			n&U&h$_{34}$&$a_3.a_4$&\scalarsub{s}{6}\\		
+			g&P&h$_{23}$&$a_2\cdot a_3$&\scalarsub{s}{1}\\		
+			k&R&h$_{12}$&$a_1\cdot a_2$&\scalarsub{s}{3}\\		
+			l&S&h$_{14}$&$a_1\cdot a_4$&\scalarsub{s}{4}\\		
+			m&T&h$_{24}$&$a_2\cdot a_4$&\scalarsub{s}{5}\\		
+			h&Q&h$_{13}$&$a_1\cdot a_3$&\scalarsub{s}{2}\\		
+			n&U&h$_{34}$&$a_3\cdot a_4$&\scalarsub{s}{6}\\		
 			\bottomrule
 		\end{tabular}
 		
@@ -853,57 +1420,24 @@
 		\label{table:ScalarConcordance}
 	\end{table}
 	
-	
-	
-	\begin{table}
-		\caption{The 21 non-triclinic Delone types with the count of permutations.
-			The asterisks indicate non-crystallographic types.}
-		\label{table:TypeCounts}
-		\begin{tabular}{lr}
-			Delone type & Count    \\
-			\midrule
-			H4&12\\
-			C1&1\\
-			C3&3\\
-			C5&16\\
-			H1&4\\
-			H3&12\\
-			T1&3\\
-			T2&6\\
-			T5&48\\
-			O1A&3\\
-			O1B&1\\
-			O2&6\\
-			O3*&9\\
-			O4&36\\
-			O5&16\\
-			M1A&6\\
-			M1B&3\\
-			M2A&12\\
-			M2B*&12\\
-			M3*&18\\
-			M4&12\\
-			\bottomrule
-		\end{tabular}
-	\end{table}
-	
 	% Table 3, rebuilt 2026-11-15. Each projector is generated from its
 	% character: P = sum over letter groups k of (1/n_k) 1_k 1_k^T.
 	% Corrections from the issue sheet: R3 entries 1/3 (were 1/4, not
 	% idempotent); T1 character (rrs rrs) (was rrr rrs); H1/H3 -> R1/R3.
 	\begin{sidewaystable*}
+		\TABtrue\refstepcounter{table}% iucr.cls prints a table caption only after \TABtrue
 		\caption{Projectors for the 24 Delone types. Each entry gives the
 			Delone type, its Bravais lattice type and its character; the
 			projector has entry $1/n_k$ wherever both slots belong to letter
 			group $k$ of the character ($n_k$ slots) and 0 elsewhere.}
-		\label{table:DeloneTypes}
+		\label{table:Projectors}
 		\centering
 		\setlength{\arraycolsep}{2pt}
 		\setlength{\tabcolsep}{4pt}
-		\renewcommand{\arraystretch}{1.3}
+		\renewcommand{\arraystretch}{1.05}
 		\begin{tabular}{cccccc}
 			\toprule
-			C1 (cI) \charseq{rrr rrr} & C3 (cF) \charseq{rr0 rr0} & C5 (cP) \charseq{000 rrr} & T1 (tI) \charseq{rrs rrs} & T2 (tI) \charseq{rr0 rrs} & T5 (tP) \charseq{000 rrs} \\[2pt]
+			\makecell{C1 (cI) \\ \charseq{rrr rrr}} & \makecell{C3 (cF) \\ \charseq{rr0 rr0}} & \makecell{C5 (cP) \\ \charseq{000 rrr}} & \makecell{T1 (tI) \\ \charseq{rrs rrs}} & \makecell{T2 (tI) \\ \charseq{rr0 rrs}} & \makecell{T5 (tP) \\ \charseq{000 rrs}} \\[2pt]
 			$\begin{bmatrix} \tfrac{1}{6} & \tfrac{1}{6} & \tfrac{1}{6} & \tfrac{1}{6} & \tfrac{1}{6} & \tfrac{1}{6} \\ \tfrac{1}{6} & \tfrac{1}{6} & \tfrac{1}{6} & \tfrac{1}{6} & \tfrac{1}{6} & \tfrac{1}{6} \\ \tfrac{1}{6} & \tfrac{1}{6} & \tfrac{1}{6} & \tfrac{1}{6} & \tfrac{1}{6} & \tfrac{1}{6} \\ \tfrac{1}{6} & \tfrac{1}{6} & \tfrac{1}{6} & \tfrac{1}{6} & \tfrac{1}{6} & \tfrac{1}{6} \\ \tfrac{1}{6} & \tfrac{1}{6} & \tfrac{1}{6} & \tfrac{1}{6} & \tfrac{1}{6} & \tfrac{1}{6} \\ \tfrac{1}{6} & \tfrac{1}{6} & \tfrac{1}{6} & \tfrac{1}{6} & \tfrac{1}{6} & \tfrac{1}{6} \end{bmatrix}$ &
 			$\begin{bmatrix} \tfrac{1}{4} & \tfrac{1}{4} & 0 & \tfrac{1}{4} & \tfrac{1}{4} & 0 \\ \tfrac{1}{4} & \tfrac{1}{4} & 0 & \tfrac{1}{4} & \tfrac{1}{4} & 0 \\ 0 & 0 & 0 & 0 & 0 & 0 \\ \tfrac{1}{4} & \tfrac{1}{4} & 0 & \tfrac{1}{4} & \tfrac{1}{4} & 0 \\ \tfrac{1}{4} & \tfrac{1}{4} & 0 & \tfrac{1}{4} & \tfrac{1}{4} & 0 \\ 0 & 0 & 0 & 0 & 0 & 0 \end{bmatrix}$ &
 			$\begin{bmatrix} 0 & 0 & 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & \tfrac{1}{3} & \tfrac{1}{3} & \tfrac{1}{3} \\ 0 & 0 & 0 & \tfrac{1}{3} & \tfrac{1}{3} & \tfrac{1}{3} \\ 0 & 0 & 0 & \tfrac{1}{3} & \tfrac{1}{3} & \tfrac{1}{3} \end{bmatrix}$ &
@@ -911,7 +1445,7 @@
 			$\begin{bmatrix} \tfrac{1}{4} & \tfrac{1}{4} & 0 & \tfrac{1}{4} & \tfrac{1}{4} & 0 \\ \tfrac{1}{4} & \tfrac{1}{4} & 0 & \tfrac{1}{4} & \tfrac{1}{4} & 0 \\ 0 & 0 & 0 & 0 & 0 & 0 \\ \tfrac{1}{4} & \tfrac{1}{4} & 0 & \tfrac{1}{4} & \tfrac{1}{4} & 0 \\ \tfrac{1}{4} & \tfrac{1}{4} & 0 & \tfrac{1}{4} & \tfrac{1}{4} & 0 \\ 0 & 0 & 0 & 0 & 0 & 1 \end{bmatrix}$ &
 			$\begin{bmatrix} 0 & 0 & 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & \tfrac{1}{2} & \tfrac{1}{2} & 0 \\ 0 & 0 & 0 & \tfrac{1}{2} & \tfrac{1}{2} & 0 \\ 0 & 0 & 0 & 0 & 0 & 1 \end{bmatrix}$ \\
 			\midrule
-			R1 (hR) \charseq{rrr sss} & R3 (hR) \charseq{rr0 sr0} & H4 (hP) \charseq{00r rrs} & O1A (oF) \charseq{rrs rrt} & O1B (oI) \charseq{rst rst} & O2 (oI) \charseq{rs0 srt} \\[2pt]
+			\makecell{R1 (hR) \\ \charseq{rrr sss}} & \makecell{R3 (hR) \\ \charseq{rr0 sr0}} & \makecell{H4 (hP) \\ \charseq{00r rrs}} & \makecell{O1A (oF) \\ \charseq{rrs rrt}} & \makecell{O1B (oI) \\ \charseq{rst rst}} & \makecell{O2 (oI) \\ \charseq{rs0 srt}} \\[2pt]
 			$\begin{bmatrix} \tfrac{1}{3} & \tfrac{1}{3} & \tfrac{1}{3} & 0 & 0 & 0 \\ \tfrac{1}{3} & \tfrac{1}{3} & \tfrac{1}{3} & 0 & 0 & 0 \\ \tfrac{1}{3} & \tfrac{1}{3} & \tfrac{1}{3} & 0 & 0 & 0 \\ 0 & 0 & 0 & \tfrac{1}{3} & \tfrac{1}{3} & \tfrac{1}{3} \\ 0 & 0 & 0 & \tfrac{1}{3} & \tfrac{1}{3} & \tfrac{1}{3} \\ 0 & 0 & 0 & \tfrac{1}{3} & \tfrac{1}{3} & \tfrac{1}{3} \end{bmatrix}$ &
 			$\begin{bmatrix} \tfrac{1}{3} & \tfrac{1}{3} & 0 & 0 & \tfrac{1}{3} & 0 \\ \tfrac{1}{3} & \tfrac{1}{3} & 0 & 0 & \tfrac{1}{3} & 0 \\ 0 & 0 & 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 1 & 0 & 0 \\ \tfrac{1}{3} & \tfrac{1}{3} & 0 & 0 & \tfrac{1}{3} & 0 \\ 0 & 0 & 0 & 0 & 0 & 0 \end{bmatrix}$ &
 			$\begin{bmatrix} 0 & 0 & 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 0 & 0 & 0 \\ 0 & 0 & \tfrac{1}{3} & \tfrac{1}{3} & \tfrac{1}{3} & 0 \\ 0 & 0 & \tfrac{1}{3} & \tfrac{1}{3} & \tfrac{1}{3} & 0 \\ 0 & 0 & \tfrac{1}{3} & \tfrac{1}{3} & \tfrac{1}{3} & 0 \\ 0 & 0 & 0 & 0 & 0 & 1 \end{bmatrix}$ &
@@ -919,7 +1453,7 @@
 			$\begin{bmatrix} \tfrac{1}{2} & 0 & 0 & \tfrac{1}{2} & 0 & 0 \\ 0 & \tfrac{1}{2} & 0 & 0 & \tfrac{1}{2} & 0 \\ 0 & 0 & \tfrac{1}{2} & 0 & 0 & \tfrac{1}{2} \\ \tfrac{1}{2} & 0 & 0 & \tfrac{1}{2} & 0 & 0 \\ 0 & \tfrac{1}{2} & 0 & 0 & \tfrac{1}{2} & 0 \\ 0 & 0 & \tfrac{1}{2} & 0 & 0 & \tfrac{1}{2} \end{bmatrix}$ &
 			$\begin{bmatrix} \tfrac{1}{2} & 0 & 0 & 0 & \tfrac{1}{2} & 0 \\ 0 & \tfrac{1}{2} & 0 & \tfrac{1}{2} & 0 & 0 \\ 0 & 0 & 0 & 0 & 0 & 0 \\ 0 & \tfrac{1}{2} & 0 & \tfrac{1}{2} & 0 & 0 \\ \tfrac{1}{2} & 0 & 0 & 0 & \tfrac{1}{2} & 0 \\ 0 & 0 & 0 & 0 & 0 & 1 \end{bmatrix}$ \\
 			\midrule
-			O3 (oI) \charseq{rs0 rs0} & O4 (oS) \charseq{00r sst} & O5 (oP) \charseq{000 rst} & M1A (mC) \charseq{rrs ttu} & M1B (mC) \charseq{rst rsu} & M2A (mC) \charseq{rs0 stu} \\[2pt]
+			\makecell{O3 (oI) \\ \charseq{rs0 rs0}} & \makecell{O4 (oS) \\ \charseq{00r sst}} & \makecell{O5 (oP) \\ \charseq{000 rst}} & \makecell{M1A (mS) \\ \charseq{rrs ttu}} & \makecell{M1B (mS) \\ \charseq{rst rsu}} & \makecell{M2A (mS) \\ \charseq{rs0 stu}} \\[2pt]
 			$\begin{bmatrix} \tfrac{1}{2} & 0 & 0 & \tfrac{1}{2} & 0 & 0 \\ 0 & \tfrac{1}{2} & 0 & 0 & \tfrac{1}{2} & 0 \\ 0 & 0 & 0 & 0 & 0 & 0 \\ \tfrac{1}{2} & 0 & 0 & \tfrac{1}{2} & 0 & 0 \\ 0 & \tfrac{1}{2} & 0 & 0 & \tfrac{1}{2} & 0 \\ 0 & 0 & 0 & 0 & 0 & 0 \end{bmatrix}$ &
 			$\begin{bmatrix} 0 & 0 & 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0 & 0 & 0 \\ 0 & 0 & 0 & \tfrac{1}{2} & \tfrac{1}{2} & 0 \\ 0 & 0 & 0 & \tfrac{1}{2} & \tfrac{1}{2} & 0 \\ 0 & 0 & 0 & 0 & 0 & 1 \end{bmatrix}$ &
 			$\begin{bmatrix} 0 & 0 & 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 1 & 0 & 0 \\ 0 & 0 & 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 0 & 0 & 1 \end{bmatrix}$ &
@@ -927,7 +1461,7 @@
 			$\begin{bmatrix} \tfrac{1}{2} & 0 & 0 & \tfrac{1}{2} & 0 & 0 \\ 0 & \tfrac{1}{2} & 0 & 0 & \tfrac{1}{2} & 0 \\ 0 & 0 & 1 & 0 & 0 & 0 \\ \tfrac{1}{2} & 0 & 0 & \tfrac{1}{2} & 0 & 0 \\ 0 & \tfrac{1}{2} & 0 & 0 & \tfrac{1}{2} & 0 \\ 0 & 0 & 0 & 0 & 0 & 1 \end{bmatrix}$ &
 			$\begin{bmatrix} 1 & 0 & 0 & 0 & 0 & 0 \\ 0 & \tfrac{1}{2} & 0 & \tfrac{1}{2} & 0 & 0 \\ 0 & 0 & 0 & 0 & 0 & 0 \\ 0 & \tfrac{1}{2} & 0 & \tfrac{1}{2} & 0 & 0 \\ 0 & 0 & 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 0 & 0 & 1 \end{bmatrix}$ \\
 			\midrule
-			M2B (mC) \charseq{rs0 rst} & M3 (mC) \charseq{rs0 ts0} & M4 (mP) \charseq{00r stu} & A1 (aP) \charseq{rst uvw} & A2 (aP) \charseq{rs0 tuv} & A3 (aP) \charseq{rs0 tu0} \\[2pt]
+			\makecell{M2B (mS) \\ \charseq{rs0 rst}} & \makecell{M3 (mS) \\ \charseq{rs0 ts0}} & \makecell{M4 (mP) \\ \charseq{00r stu}} & \makecell{A1 (aP) \\ \charseq{rst uvw}} & \makecell{A2 (aP) \\ \charseq{rs0 tuv}} & \makecell{A3 (aP) \\ \charseq{rs0 tu0}} \\[2pt]
 			$\begin{bmatrix} \tfrac{1}{2} & 0 & 0 & \tfrac{1}{2} & 0 & 0 \\ 0 & \tfrac{1}{2} & 0 & 0 & \tfrac{1}{2} & 0 \\ 0 & 0 & 0 & 0 & 0 & 0 \\ \tfrac{1}{2} & 0 & 0 & \tfrac{1}{2} & 0 & 0 \\ 0 & \tfrac{1}{2} & 0 & 0 & \tfrac{1}{2} & 0 \\ 0 & 0 & 0 & 0 & 0 & 1 \end{bmatrix}$ &
 			$\begin{bmatrix} 1 & 0 & 0 & 0 & 0 & 0 \\ 0 & \tfrac{1}{2} & 0 & 0 & \tfrac{1}{2} & 0 \\ 0 & 0 & 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 1 & 0 & 0 \\ 0 & \tfrac{1}{2} & 0 & 0 & \tfrac{1}{2} & 0 \\ 0 & 0 & 0 & 0 & 0 & 0 \end{bmatrix}$ &
 			$\begin{bmatrix} 0 & 0 & 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0 & 0 & 0 \\ 0 & 0 & 0 & 1 & 0 & 0 \\ 0 & 0 & 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 0 & 0 & 1 \end{bmatrix}$ &
@@ -938,22 +1472,155 @@
 		\end{tabular}
 	\end{sidewaystable*}
 	
+	\begin{table}
+		\caption{The 24 Delone types: character, Bravais type, number of
+			arrangements in the initial library, and the face arrangements
+			added for lattices of more symmetric types, with the more symmetric
+			type whose projectors they are (Appendix~\ref{app:face}).}
+		\label{table:Arrangements}
+		\begin{tabular}{lccrrl}
+			\toprule
+			Type & Character & Bravais & Library & Face & Borrowed from \\
+			\midrule
+			C1  & rrr rrr & cI & 1  &    &  \\
+			C3  & rr0 rr0 & cF & 3  &    &  \\
+			C5  & 000 rrr & cP & 16 &    &  \\
+			R1  & rrr sss & hR & 4  & 12 & C5 \\
+			R3  & rr0 sr0 & hR & 12 & 4  & C5 \\
+			H4  & 00r rrs & hP & 12 &    &  \\
+			T1  & rrs rrs & tI & 3  &    &  \\
+			T2  & rr0 rrs & tI & 6  &    &  \\
+			T5  & 000 rrs & tP & 48 &    &  \\
+			O1A & rrs rrt & oF & 3  &    &  \\
+			O1B & rst rst & oI & 1  & 6  & O3 \\
+			O2  & rs0 srt & oI & 6  & 3  & O3 \\
+			O3  & rs0 rs0 & oI & 9  &    &  \\
+			O4  & 00r sst & oS & 36 & 12 & T5 \\
+			O5  & 000 rst & oP & 16 &    &  \\
+			M1A & rrs ttu & mS & 6  & 30 & O4 (24), M2B (6) \\
+			M1B & rst rsu & mS & 3  & 18 & M3 (12), M2B (6) \\
+			M2A & rs0 stu & mS & 12 & 18 & O4 (12), M3 (6) \\
+			M2B & rs0 rst & mS & 12 & 24 & T5 \\
+			M3  & rs0 ts0 & mS & 18 & 12 & T5 \\
+			M4  & 00r stu & mP & 12 &    &  \\
+			A1  & rst uvw & aP & 1  &    &  \\
+			A2  & rs0 tuv & aP & 6  &    &  \\
+			A3  & rs0 tu0 & aP & 3  & 4  & O5 \\
+			\midrule
+			Total &     &    & 249 & 143 & \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\begin{table}
+		\caption{The Delone types grouped by their number of free parameters,
+			the number of different letters in the character, which is the
+			dimension of the subspace of \SVI{} that the character describes.}
+		\label{table:FreeParameters}
+		\begin{tabular}{cl}
+			\toprule
+			Free parameters & Delone types \\
+			\midrule
+			6 & A1 \\
+			5 & A2 \\
+			4 & A3, M1A, M1B, M2A, M4 \\
+			3 & M2B, M3, O1A, O1B, O2, O4, O5 \\
+			2 & O3, R1, R3, H4, T1, T2, T5 \\
+			1 & C1, C3, C5 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\begin{table}
+		\caption{Containment among the Bravais types: a lattice of each type in
+			the right-hand column is also a lattice of the type on the left,
+			which is therefore never reported with a worse fit.}
+		\label{table:Containment}
+		\begin{tabular}{ll}
+			\toprule
+			Type & Contains \\
+			\midrule
+			hR & cI, cF, cP \\
+			tI & cI, cF \\
+			tP & cP \\
+			oF & cI, cF, tI \\
+			oI & cI, cF, tI \\
+			oS & cP, tP, hP \\
+			oP & cP, tP \\
+			mS & cI, cF, cP, hR, tI, tP, oF, oI, oS, hP \\
+			mP & cP, tP, oS, oP, hP \\
+			aP & all \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\begin{table}
+		\caption{Centering matrices for the 24 Delone types. For a reduced
+			vector that matches the character, the conventional axes
+			$\mathbf{A}$, $\mathbf{B}$, $\mathbf{C}$ have the components given
+			on $\mathbf{a}$, $\mathbf{b}$, $\mathbf{c}$; for example, for C1,
+			$\mathbf{A} = \mathbf{b} + \mathbf{c}$. Rhombohedral lattices are
+			given on rhombohedral axes. The monoclinic cells are reduced
+			further (Section~\ref{sec:conventional}).}
+		\label{table:Centering}
+		\begin{tabular}{lccccc}
+			\toprule
+			Type & Character & Bravais & $\mathbf{A}$ & $\mathbf{B}$ & $\mathbf{C}$ \\
+			\midrule
+			C1 & rrr rrr & cI & $0\ 1\ 1$ & $1\ 0\ 1$ & $1\ 1\ 0$ \\
+			C3 & rr0 rr0 & cF & $1\ 1\ 0$ & $\bar{1}\ 1\ 0$ & $1\ 1\ 2$ \\
+			C5 & 000 rrr & cP & $1\ 0\ 0$ & $0\ 1\ 0$ & $0\ 0\ 1$ \\
+			R1 & rrr sss & hR & $1\ 0\ 0$ & $0\ 1\ 0$ & $0\ 0\ 1$ \\
+			R3 & rr0 sr0 & hR & $1\ 0\ 0$ & $1\ 1\ 1$ & $1\ 0\ 1$ \\
+			H4 & 00r rrs & hP & $1\ 0\ 0$ & $0\ 1\ 0$ & $0\ 0\ 1$ \\
+			T1 & rrs rrs & tI & $0\ 1\ 1$ & $1\ 0\ 1$ & $1\ 1\ 0$ \\
+			T2 & rr0 rrs & tI & $1\ 0\ 0$ & $0\ 1\ 0$ & $1\ 1\ 2$ \\
+			T5 & 000 rrs & tP & $1\ 0\ 0$ & $0\ 1\ 0$ & $0\ 0\ 1$ \\
+			O1A & rrs rrt & oF & $1\ 1\ 0$ & $\bar{1}\ 1\ 0$ & $1\ 1\ 2$ \\
+			O1B & rst rst & oI & $0\ 1\ 1$ & $1\ 0\ 1$ & $1\ 1\ 0$ \\
+			O2 & rs0 srt & oI & $1\ 0\ 0$ & $0\ 1\ 0$ & $1\ 1\ 2$ \\
+			O3 & rs0 rs0 & oI & $0\ 1\ 1$ & $1\ 0\ 1$ & $1\ 1\ 0$ \\
+			O4 & 00r sst & oS & $1\ \bar{1}\ 0$ & $1\ 1\ 0$ & $0\ 0\ 1$ \\
+			O5 & 000 rst & oP & $1\ 0\ 0$ & $0\ 1\ 0$ & $0\ 0\ 1$ \\
+			M1A & rrs ttu & mS & $1\ 1\ 0$ & $\bar{1}\ 1\ 0$ & $0\ 0\ 1$ \\
+			M1B & rst rsu & mS & $1\ \bar{1}\ 0$ & $1\ 1\ 0$ & $0\ 1\ 1$ \\
+			M2A & rs0 stu & mS & $1\ 0\ 2$ & $1\ 0\ 0$ & $0\ 1\ 0$ \\
+			M2B & rs0 rst & mS & $1\ \bar{1}\ 0$ & $1\ 1\ 0$ & $0\ 1\ 1$ \\
+			M3 & rs0 ts0 & mS & $0\ 1\ \bar{1}$ & $0\ 1\ 1$ & $1\ 0\ 1$ \\
+			M4 & 00r stu & mP & $0\ 1\ 0$ & $0\ 0\ 1$ & $1\ 0\ 0$ \\
+			A1 & rst uvw & aP & $1\ 0\ 0$ & $0\ 1\ 0$ & $0\ 0\ 1$ \\
+			A2 & rs0 tuv & aP & $1\ 0\ 0$ & $0\ 1\ 0$ & $0\ 0\ 1$ \\
+			A3 & rs0 tu0 & aP & $1\ 0\ 0$ & $0\ 1\ 0$ & $0\ 0\ 1$ \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
 	% Table 4, rebuilt 2026-11-12 from the current CmdSella (COMPARE,
 	% TYPES set to each cell's claimed Delone type). Replaces the old table:
 	% its column "distance (A)" held sqrt(fit)/10. The two halves are side by
 	% side in one tabular, rotated (rotating package: sidewaystable*), so that
 	% the table fits on one page at the normal text size.
 	\begin{sidewaystable*}
+		\TABtrue\refstepcounter{table}% iucr.cls prints a table caption only after \TABtrue
+		\caption{The 57 unit cells from the PDB (around 2018) that did not fit
+			their deposited lattice types. Delone type: of the Delone types of
+			the Bravais type required by the space group, the one with the
+			smallest fit, so that its fit is the fit of that Bravais type. Fit: the SELLA distance in \SVI{}
+			from the cell to the nearest lattice of that type; $|\mathbf{s}|$ is
+			the length of the Selling-reduced \SVI{} vector. $^{a}$~The
+			tetragonal edges $a$ and $b$ differ by a whole number of
+			\AA ngstr\"{o}ms (Section~\ref{sec:validation}).}
+		\label{tab:PDBCells}
 		\setlength{\tabcolsep}{5pt}
 		\begin{tabular}{ccccc@{\hspace{18pt}}c@{\hspace{18pt}}ccccc}
 			\toprule
 			PDB ID & Space group & Delone type & Fit ({\AA}$^2$) & Fit$/|\mathbf{s}|$ (\%) && PDB ID & Space group & Delone type & Fit ({\AA}$^2$) & Fit$/|\mathbf{s}|$ (\%) \\
 			\cmidrule{1-5}\cmidrule{7-11}
-			1NUI&$P3_121$&H4&0.1930&0.0011 && 1C50&$P4_32_12$&T5&362.5&1.35\\
+			1NUI&$P3_121$&H4&0.1930&0.0011 && 1C50$^{a}$&$P4_32_12$&T5&362.5&1.35\\
 			2NW8&$P3_121$&H4&0.1613&0.0011 && 2A1L&$P4_32_12$&T5&0.2798&0.0015\\
 			2J1L&$P3_121$&H4&0.09448&0.00082 && 1S2L&$P4_32_12$&T5&0.1121&0.00031\\
-			1VYI&$P3_121$&H4&6.272&0.055 && 1H9S&$P4_1$&T5&103.0&1.30\\
-			3FZ8&$P3_2$&H4&0.3306&0.00073 && 1H9R&$P4_1$&T5&102.9&1.30\\
+			1VYI&$P3_121$&H4&6.272&0.055 && 1H9S$^{a}$&$P4_1$&T5&103.0&1.30\\
+			3FZ8&$P3_2$&H4&0.3306&0.00073 && 1H9R$^{a}$&$P4_1$&T5&102.9&1.30\\
 			2J5W&$P3_221$&H4&0.2958&0.00077 && 2F0Q&$P4_1$&T5&0.06809&0.0013\\
 			2VAM&$P3_221$&H4&1.360&0.013 && 3EYM&$P4_1$&T5&0.2269&0.00047\\
 			1Y8J&$P3_221$&H4&0.1518&0.00094 && 1WV5&$P4_12_12$&T5&0.06284&0.0011\\
@@ -971,9 +1638,9 @@
 			3KQI&$P6_522$&H4&0.1100&0.0015 && 1CE1&$P2_12_12_1$&O5&34.54&0.15\\
 			2F9Y&$P6_522$&H4&0.2217&0.00052 && 3DQ2&$P2_12_12_1$&O5&1.121&0.016\\
 			3E73&$P6_522$&H4&0.2745&0.00041 && 1Z2A&$P2_12_12_1$&O5&0.4489&0.0078\\
-			3CAP&$H3$&H4&0.3435&0.00065 && 2HA3&$P2_12_12_1$&O5&9.423&0.018\\
-			2UX6&$H32$&H4&0.1494&0.0015 && 3BNJ&$I4_122$&T2&90.61&0.63\\
-			1ODT&$H32$&H4&0.6668&0.0024 && 4MGP&$I\bar{4}2d$&T1&4.532&0.26\\
+			3CAP&$H3$&R1&0.1145&0.00070 && 2HA3&$P2_12_12_1$&O5&9.423&0.018\\
+			2UX6&$H32$&R1&0.04979&0.0015 && 3BNJ&$I4_122$&T2&90.61&0.63\\
+			1ODT&$H32$&R1&0.2223&0.0021 && 4MGP&$I\bar{4}2d$&T1&4.532&0.26\\
 			2FDI&$P4_3$&T5&0.5749&0.0041 && 4ASL&$C222_1$&O4&8.924&0.14\\
 			3HQ7&$P4_32_12$&T5&5.630&0.037 && 3K7M&$P432$&C5&0.2677&0.00058\\
 			1E2Q&$P4_32_12$&T5&30.06&0.20 && 3GBN&$I2_13$&C1&160.3&0.64\\
@@ -981,16 +1648,98 @@
 			\bottomrule
 		\end{tabular}
 		
-		\caption{The 57 unit cells from the PDB (around 2018) that did not fit
-			their deposited lattice types (later corrected). Delone type: the
-			type required by the space group. Fit: the SELLA distance in $S^6$
-			from the cell to the nearest lattice of that type; $|\mathbf{s}|$ is
-			the length of the Selling-reduced $S^6$ vector. Fits are from the current program;
-			53 are the same as in the original 2018 survey, and four are lower
-			(3HQ7 8.234, 4ASL 11.45, 1CE1 41.90, 2HA3 9.431 before), owing to
-			additions to the method since then.}
-		\label{tab:PDBCells}
 	\end{sidewaystable*}
+	
+	\begin{sidewaystable*}
+		\TABtrue\refstepcounter{table}% iucr.cls prints a table caption only after \TABtrue
+		\caption{SELLA compared with BGAOL \cite{Andrews2014} and cctbx for the
+			57 cells of Table~\ref{tab:PDBCells}. Lattice: the Bravais type
+			required by the space group. SELLA: the fit (\AA$^2$). BGAOL: the
+			\GVI{} distance (\AA$^2$) for the best reduced cell of that lattice
+			type. The two distances are equal when the cell's angles are exact;
+			they differ when angle errors are present, which \GVI{} weights more
+			heavily. cctbx: the maximal angular difference (degrees) for the
+			lattice symmetry of that type, from the method of \citeasnoun{LePage1982}
+			as implemented in cctbx \cite{cctbx}. $^{a}$~See
+			Table~\ref{tab:PDBCells}.}
+		\label{table:Comparisons}
+		\setlength{\tabcolsep}{4pt}
+		\begin{tabular}{llcrrc@{\hspace{18pt}}c@{\hspace{18pt}}llcrrc}
+			\toprule
+			& & & SELLA & BGAOL & cctbx && & & & SELLA & BGAOL & cctbx \\
+			PDB & Space group & Lattice & Fit & \GVI{} & $\delta$ ($^\circ$) && PDB & Space group & Lattice & Fit & \GVI{} & $\delta$ ($^\circ$) \\
+			\cmidrule{1-6}\cmidrule{8-13}
+			1NUI & $P3_121$ & hP & 0.1930 & 0.193 & 0.000 && 1C50$^{a}$ & $P4_32_12$ & tP & 362.5 & 362.531 & 0.894 \\
+			2NW8 & $P3_121$ & hP & 0.1613 & 0.161 & 0.001 && 2A1L & $P4_32_12$ & tP & 0.2798 & 0.280 & 0.003 \\
+			2J1L & $P3_121$ & hP & 0.09448 & 0.094 & 0.001 && 1S2L & $P4_32_12$ & tP & 0.1121 & 0.112 & 0.001 \\
+			1VYI & $P3_121$ & hP & 6.272 & 6.272 & 0.149 && 1H9S$^{a}$ & $P4_1$ & tP & 103.0 & 103.011 & 0.787 \\
+			3FZ8 & $P3_2$ & hP & 0.3306 & 0.331 & 0.001 && 1H9R$^{a}$ & $P4_1$ & tP & 102.9 & 102.856 & 0.788 \\
+			2J5W & $P3_221$ & hP & 0.2958 & 0.296 & 0.000 && 2F0Q & $P4_1$ & tP & 0.06809 & 0.068 & 0.001 \\
+			2VAM & $P3_221$ & hP & 1.360 & 1.360 & 0.008 && 3EYM & $P4_1$ & tP & 0.2269 & 0.227 & 0.000 \\
+			1Y8J & $P3_221$ & hP & 0.1518 & 0.152 & 0.001 && 1WV5 & $P4_12_12$ & tP & 0.06284 & 0.063 & 0.001 \\
+			1F4V & $P3_221$ & hP & 0.07670 & 0.077 & 0.001 && 2DF3 & $P4_12_12$ & tP & 0.1501 & 0.150 & 0.002 \\
+			2ZP9 & $P6$ & hP & 0.2788 & 0.279 & 0.000 && 1L6O & $P4_12_12$ & tP & 0.1198 & 0.120 & 0.001 \\
+			1DDR & $P6_1$ & hP & 0.5271 & 0.527 & 0.003 && 3A58 & $P4_12_12$ & tP & 8.861 & 8.861 & 0.027 \\
+			1DDS & $P6_1$ & hP & 0.5271 & 0.527 & 0.003 && 2IU9 & $P4_12_12$ & tP & 0.1398 & 0.140 & 0.001 \\
+			1SGU & $P6_1$ & hP & 0.08708 & 0.087 & 0.001 && 4BTP & $P4_12_12$ & tP & 0.4446 & 0.445 & 0.000 \\
+			3CDC & $P6_1$ & hP & 0.3132 & 0.313 & 0.003 && 1W54 & $P42_12$ & tP & 0.1771 & 0.177 & 0.000 \\
+			2WAG & $P6_122$ & hP & 0.1422 & 0.142 & 0.001 && 2PBE & $P4_22_12$ & tP & 0.3014 & 0.301 & 0.001 \\
+			1LBM & $P6_122$ & hP & 0.09735 & 0.097 & 0.001 && 3BR5 & $P4_22_12$ & tP & 4.857 & 4.857 & 0.007 \\
+			2O9Z & $P6_2$ & hP & 0.1623 & 0.162 & 0.001 && 1GMD & $P4_22_12$ & tP & 1.961 & 1.961 & 0.017 \\
+			1ELZ & $P6_322$ & hP & 16.29 & 16.288 & 0.028 && 1GMC & $P4_22_12$ & tP & 1.967 & 1.967 & 0.016 \\
+			1SA0 & $P6_5$ & hP & 0.4648 & 0.465 & 0.000 && 2CCN & $P4_22_12$ & tP & 0.2002 & 0.200 & 0.006 \\
+			3KQI & $P6_522$ & hP & 0.1100 & 0.110 & 0.001 && 1CE1 & $P2_12_12_1$ & oP & 34.54 & 83.798 & 0.318 \\
+			2F9Y & $P6_522$ & hP & 0.2217 & 0.222 & 0.000 && 3DQ2 & $P2_12_12_1$ & oP & 1.121 & 2.241 & 0.020 \\
+			3E73 & $P6_522$ & hP & 0.2745 & 0.274 & 0.000 && 1Z2A & $P2_12_12_1$ & oP & 0.4489 & 0.898 & 0.010 \\
+			3CAP & $H3$ & hR & 0.1145 & 0.099 & 0.000 && 2HA3 & $P2_12_12_1$ & oP & 9.423 & 31.944 & 0.050 \\
+			2UX6 & $H32$ & hR & 0.04979 & 0.043 & 0.001 && 3BNJ & $I4_122$ & tI & 90.61 & 161.679 & 0.326 \\
+			1ODT & $H32$ & hR & 0.2223 & 0.497 & 0.001 && 4MGP & $I\bar{4}2d$ & tI & 4.532 & 4.538 & 0.110 \\
+			2FDI & $P4_3$ & tP & 0.5749 & 0.575 & 0.014 && 4ASL & $C222_1$ & oS & 8.924 & 20.206 & 0.141 \\
+			3HQ7 & $P4_32_12$ & tP & 5.630 & 12.377 & 0.047 && 3K7M & $P432$ & cP & 0.2677 & 0.268 & 0.000 \\
+			1E2Q & $P4_32_12$ & tP & 30.06 & 30.056 & 0.119 && 3GBN & $I2_13$ & cI & 160.3 & 226.727 & 0.223 \\
+			1SHN & $P4_32_12$ & tP & 0.2414 & 0.241 & 0.000 && & & & & & \\
+			\bottomrule
+		\end{tabular}
+	\end{sidewaystable*}
+	
+	\begin{table}
+		\caption{The 143 face arrangements, by Delone type, with the more
+			symmetric type of which each is an arrangement
+			(Appendix~\ref{app:face}).}
+		\label{table:FaceArrangements}
+		\setlength{\tabcolsep}{3pt}
+		\begin{tabular}{lll}
+			\toprule
+			Type & Borrowed from & Face arrangements \\
+			\midrule
+			R1 (12) & C5 (12) & \texttt{00a\,0aa 00a\,a0a 0a0\,0aa 0a0\,aa0 0aa\,00a 0aa\,0a0 a00\,a0a} \\
+			&  & \texttt{a00\,aa0 a0a\,00a a0a\,a00 aa0\,0a0 aa0\,a00} \\
+			R3 (4) & C5 (4) & \texttt{000\,aaa 0aa\,a00 a0a\,0a0 aa0\,00a} \\
+			O1B (6) & O3 (6) & \texttt{0aa\,0bb 0ab\,0ba a0a\,b0b a0b\,b0a aa0\,bb0 ab0\,ba0} \\
+			O2 (3) & O3 (3) & \texttt{0ab\,0ab a0b\,a0b ab0\,ab0} \\
+			O4 (12) & T5 (12) & \texttt{00a\,0ba 00a\,b0a 0a0\,0ab 0a0\,ba0 0ab\,00b 0ab\,0a0 a00\,a0b} \\
+			&  & \texttt{a00\,ab0 a0b\,00b a0b\,a00 ab0\,0b0 ab0\,a00} \\
+			M1A (30) & O4 (24), M2B (6) & \texttt{00a\,abc 00a\,bac 0a0\,abc 0a0\,bca 0ab\,c0a 0ab\,c0c 0ab\,cab} \\
+			&  & \texttt{0ab\,cb0 0ab\,cc0 a00\,bac a00\,bca a0b\,0ca a0b\,0cc a0b\,acb} \\
+			&  & \texttt{a0b\,bc0 a0b\,cc0 aab\,0c0 aab\,c00 ab0\,0ac ab0\,0cc ab0\,abc} \\
+			&  & \texttt{ab0\,b0c ab0\,c0c aba\,00c aba\,c00 abb\,00c abb\,0c0 abc\,0bc} \\
+			&  & \texttt{abc\,a0c abc\,ab0} \\
+			M1B (18) & M3 (12), M2B (6) & \texttt{0aa\,0bc 0aa\,bcc 0ab\,0bc 0ab\,0ca 0ab\,0cc a0a\,b0c a0a\,bcb} \\
+			&  & \texttt{a0b\,b0c a0b\,c0a a0b\,c0c aa0\,bbc aa0\,bc0 ab0\,bc0 ab0\,ca0} \\
+			&  & \texttt{ab0\,cc0 abc\,0cb abc\,ba0 abc\,c0a} \\
+			M2A (18) & O4 (12), M3 (6) & \texttt{00a\,bbc 0a0\,bcb 0ab\,0ac 0ab\,0cb 0ab\,a0c 0ab\,bc0 a00\,bcc} \\
+			&  & \texttt{a0b\,0ac a0b\,a0c a0b\,c0b a0b\,cb0 aab\,00c ab0\,0ca ab0\,ac0} \\
+			&  & \texttt{ab0\,c0b ab0\,cb0 aba\,0c0 abb\,c00} \\
+			M2B (24) & T5 (24) & \texttt{00a\,0ab 00a\,0bb 00a\,a0b 00a\,b0b 0a0\,0ba 0a0\,0bb 0a0\,ab0} \\
+			&  & \texttt{0a0\,bb0 0aa\,00b 0aa\,0b0 0ab\,00a 0ab\,0b0 a00\,b0a a00\,b0b} \\
+			&  & \texttt{a00\,ba0 a00\,bb0 a0a\,00b a0a\,b00 a0b\,00a a0b\,b00 aa0\,0b0} \\
+			&  & \texttt{aa0\,b00 ab0\,0a0 ab0\,b00} \\
+			M3 (12) & T5 (12) & \texttt{000\,aab 000\,aba 000\,abb 0aa\,b00 0ab\,a00 0ab\,b00 a0a\,0b0} \\
+			&  & \texttt{a0b\,0a0 a0b\,0b0 aa0\,00b ab0\,00a ab0\,00b} \\
+			A3 (4) & O5 (4) & \texttt{000\,abc 0ab\,c00 a0b\,0c0 ab0\,00c} \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
 	
 	
 	% Postscript figures can be included with multiple figure blocks
@@ -1009,49 +1758,8 @@
 		%		\label{fig:rotatedDeloneTypes}
 		%	\end{figure}
 	
-	\begin{figure}
-		\caption{The O4 item from the Delone Grid with Delone type description}
-		\label{fig:O4_terminology}
-		\includegraphics[width=12cm]{O4_terminology}
-	\end{figure}
 	
-	\begin{figure}
-		\caption{}
-		\label{fig:degenerate}
-		\includegraphics[width=12cm]{NullSpaceDistribution}
-	\end{figure}
-	
-	\begin{figure}
-		\label{fig:M4}
-		\caption{Delone type M4: there are two zeros. A circle of 100 points with
-			radius 0.1 is centered at 0,0. The lattices are reduced and the points are
-			plotted at the distance from M4. The red points indicate the original
-			circle. The blue points are for the reduced cells.}
-		\includegraphics[width=12cm]{M4-100-2-zeros}
-	\end{figure}
-	
-	\begin{figure}
-		\caption{Delone type O5: there are three zeros. A sphere 
-			is centered at 0,0,0, with radius 0.1. The lattices are 
-			reduced, and the point is 
-			placed at a distance equal to the distance from type O5. 50,000
-			points are plotted.}
-		\label{fig:O5}
-		\includegraphics[width=12cm]{O5-50K-3-zeros}
-	\end{figure}
-	
-	\begin{figure}
-		\caption{Delone type O4 (character \charseq{00r stu}): There are two zeros and one pair.			 
-			100,000 points are plotted; for each
-			point, the corresponding lattice was reduced; each point
-			is assigned a color (0.01) to blue (0.0075),
-			according to its reduced distance from the origin.}
-		\label{fig:O4}
-		\includegraphics[width=12cm]{O4_Cropped-2-zeros-1-pair}
-	\end{figure}
-	
-	
-	\bibliography{Reduced}
+	\bibliography{Sella}
 	
 	\bibliographystyle{iucr}
 	
